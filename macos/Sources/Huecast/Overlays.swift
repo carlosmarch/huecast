@@ -243,7 +243,7 @@ struct DaysPanel: View {
                 ForEach(Array(r.hours.enumerated()), id: \.offset) { _, h in
                     let s = model.sky(for: h)
                     RoundedRectangle(cornerRadius: 1)
-                        .fill(LinearGradient(colors: [Color(s.timeColor), Color(s.tempColor)], startPoint: .bottom, endPoint: .top))
+                        .fill(LinearGradient(stops: oklchStops(s.timeColor, s.tempColor, count: 5), startPoint: .bottom, endPoint: .top))
                         .frame(height: CGFloat(Swift.max(3, 34 * (0.18 + (h.temp - lo) / range * 0.82))))
                 }
             }

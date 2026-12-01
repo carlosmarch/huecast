@@ -603,7 +603,7 @@ function renderDays() {
     const bars = r.hours.map(h => {
       const { timeColor, tempColor } = skyFor(h, offset, daylight);
       const height = 18 + ((h.temp - lo) / range) * 82;
-      return `<i style="height:${height.toFixed(1)}%;background:linear-gradient(to top, ${timeColor}, ${tempColor})"></i>`;
+      return `<i style="height:${height.toFixed(1)}%;background:linear-gradient(to top, ${timeColor}, ${tempColor});background:linear-gradient(to top in oklch, ${timeColor}, ${tempColor})"></i>`;
     }).join('');
     const note = r.note.charAt(0).toUpperCase() + r.note.slice(1);
     return `<button type="button" class="day" data-day="${r.time}" aria-current="${r.time === current}"
@@ -1032,7 +1032,7 @@ function renderSearch(list = null, empty = 'No cities found') {
     // saved pictures show their sky
     const hex = c => (/^#[0-9a-f]{6}$/i.test(c || '') ? c : null);
     const sky = hex(place.from) && hex(place.to)
-      ? `<i class="place__sky" style="background:linear-gradient(-65deg, ${hex(place.from)}, ${hex(place.to)})"></i>` : '';
+      ? `<i class="place__sky" style="background:linear-gradient(-65deg, ${hex(place.from)}, ${hex(place.to)});background:linear-gradient(-65deg in oklch, ${hex(place.from)}, ${hex(place.to)})"></i>` : '';
     return `<li class="place">
       <button type="button" class="place__go" data-go="${i}">${sky}<span>${esc(place.name)}<small>${esc([place.note, place.region].filter(Boolean).join(' · '))}</small></span></button>
       <button type="button" class="place__pin" data-pin="${i}" aria-pressed="${pinned}" aria-label="${pinned ? 'Unpin' : 'Pin'} ${esc(place.name)}" title="${pinned ? 'Unpin' : 'Pin'}">${ICON_PIN}</button>

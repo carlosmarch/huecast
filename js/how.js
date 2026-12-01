@@ -147,9 +147,11 @@ $('#demo-circles').append(
 /* 02 · The sky: the two scales, then examples */
 const timeStops = Array.from({ length: 25 }, (_, h) => `${colorByHour(h)} ${(h / 24 * 100).toFixed(1)}%`);
 $('#strip-time').style.background = `linear-gradient(90deg, ${timeStops.join(', ')})`;
+$('#strip-time').style.background = `linear-gradient(90deg in oklch, ${timeStops.join(', ')})`;
 const temps = Array.from({ length: 25 }, (_, i) => -20 + i * 2.5); // -20° .. 40°
 const tempStops = temps.map((t, i) => `${colorByCelsius(t)} ${(i / (temps.length - 1) * 100).toFixed(1)}%`);
 $('#strip-temp').style.background = `linear-gradient(90deg, ${tempStops.join(', ')})`;
+$('#strip-temp').style.background = `linear-gradient(90deg in oklch, ${tempStops.join(', ')})`;
 
 /* 03 · The weather: every step of each kind, live */
 const RAIN_AT = [0.3, 1.5, 5, 12, 35, 70];

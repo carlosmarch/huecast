@@ -99,6 +99,7 @@ button {
   inset: 0;
   z-index: 0;
   background: linear-gradient(-65deg, var(--bg-raised), var(--bg));
+  background: linear-gradient(-65deg in oklch, var(--bg-raised), var(--bg));
 }
 
 .sky__layer,
@@ -337,6 +338,7 @@ button {
   border-radius: 22%;
   overflow: hidden;
   background: linear-gradient(to bottom left, var(--time-noon), var(--temp-very-hot));
+  background: linear-gradient(to bottom left in oklch, var(--time-noon), var(--temp-very-hot));
   animation: popIn 1.2s var(--ease) both;
 }
 

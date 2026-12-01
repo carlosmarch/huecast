@@ -117,7 +117,7 @@ struct SunView: View {
             let breathe = 1 + 0.06 * sin(now * 2 * .pi / 2.4)
             let drift = sin(now * .pi / 3) * size * 0.04
             ZStack {
-                LinearGradient(colors: [Color(Tokens.timeNoon), Color(Tokens.tempVeryHot)],
+                LinearGradient(stops: oklchStops(Tokens.timeNoon, Tokens.tempVeryHot),
                                startPoint: .topTrailing, endPoint: .bottomLeading)
                 Rectangle().fill(.white.opacity(0.18)).frame(height: size * 0.02)
                     .offset(x: drift, y: size * (0.461 + 0.01 - 0.5))

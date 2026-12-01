@@ -456,7 +456,10 @@ strong { color: var(--text); font-weight: 500; }
 .ic--text { font-size: 15px; font-weight: 600; }
 
 /* legend glyphs drawn with tokens */
-.lg--sky { background: linear-gradient(to top, var(--time-dusk), var(--temp-very-hot)); }
+.lg--sky {
+  background: linear-gradient(to top, var(--time-dusk), var(--temp-very-hot));
+  background: linear-gradient(to top in oklch, var(--time-dusk), var(--temp-very-hot));
+}
 .lg--height { background: linear-gradient(to right, transparent 30%, var(--ink-soft) 30% 42%, transparent 42% 58%, var(--ink-soft) 58% 70%, transparent 70%) bottom / 100% 60% no-repeat, var(--panel); }
 /* moon (ring) - line - sun (dot), as under the timeline */
 .lg--night { position: relative; background: linear-gradient(var(--ink-soft), var(--ink-soft)) center / 34% 2px no-repeat, var(--panel); }
