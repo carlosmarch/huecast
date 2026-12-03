@@ -1,16 +1,15 @@
 # Huecast reel
 
-`product/media/huecast-reel.mp4`: 22 s, 1920×1080, 30 fps, loops seamlessly. Every frame is the real app (demo mode), filmed through `stage.html`.
+`product/media/huecast-reel.mp4`: 19 s, 1920×1080, 30 fps, loops seamlessly. Every frame is the real app (demo mode), filmed through `stage.html`.
 
 Edited in the style of Apple's launch films: one-word type cards on the beat (the "Don't Blink" rhythm, ~7 frames a word),
-plain hard cuts and no transitions, the product floating in a window, camera pushes and close-ups, a match-cut montage
+plain hard cuts and no transitions, camera pushes and close-ups, a match-cut montage
 (the sun stays, the sky changes every beat), one idea per feature card, a quiet end card.
 
 | | beats (120 BPM) | |
 |---|---|---|
 | Cold open | 6 | Rain. / Snow. / Storm. / Fog. / Heat. / Night. each cut with a close-up of its sky |
 | Line | 2 | The weather, / *drawn.* |
-| Hero | 6 | the app in a window, turning towards the camera |
 | Montage | 8 | Reykjavík, Kyoto, Dubai, Manila, Oslo, London, Lisbon, Cape Town |
 | Timeline | 1 + 5 | Drag through *time.* then the whole app, framed on a light backdrop, scrubbed |
 | Search | 1 + 4 | Any city. then typing Tokyo, framed |

@@ -1,6 +1,5 @@
 // Renders the Huecast reel frame by frame from the live app (demo mode),
-// filmed through video/stage.html: type cards, a floating window,
-// close-ups, a match-cut montage and the end card.
+// filmed through video/stage.html: type cards, close-ups, a match-cut montage and the end card.
 //   node render.js [outDir] [--preview]
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -37,22 +36,20 @@ for (const [word, sky] of [['Rain.', 'rain'], ['Snow.', 'snow'], ['Storm.', 'sto
 // 2. The line
 scenes.push({ beats: 1, url: stage('type', { text: 'The weather,' }), cue: 'type' });
 scenes.push({ beats: 1, url: stage('type', { text: '<em>drawn.</em>', theme: 'light' }), cue: 'type' });
-// 3. Hero: the app in a window, turning towards us
-scenes.push({ beats: 6, url: stage('window', { src: app('code=1&temp=24&hour=18.8&wind=8&name=Valencia'), dur: 3000 }), preroll: 200, cue: 'hero' });
-// 4. Match cuts: the sun stays, the sky changes on every beat
+// 3. Match cuts: the sun stays, the sky changes on every beat
 for (const sky of ['night', 'dawn', 'heat', 'storm', 'snow', 'fog', 'rain', 'dusk']) {
   scenes.push({ beats: 1, url: stage('full', { src: app(SKY[sky] + '&wallpaper=info'), z: 1.0, push: 1.03, dur: 500 }), preroll: 1200, cue: 'm-' + sky });
 }
-// 5. Timeline
+// 4. Timeline
 scenes.push({ beats: 1, url: stage('type', { text: 'Drag through <em>time.</em>' }), cue: 'type' });
 scenes.push({ beats: 5, url: stage('framed', { src: app('code=1&temp=23&hour=13&wind=8&name=Valencia'), s: .8, push: 1.03, dur: 2500 }), preroll: 700, scrub: true });
-// 6. Search
+// 5. Search
 scenes.push({ beats: 1, url: stage('type', { text: 'Any city.', theme: 'light' }), cue: 'type' });
 scenes.push({ beats: 4, url: stage('framed', { src: app('code=2&temp=18&hour=21&wind=8&name=Barcelona'), s: .8, push: 1.03, dur: 2000 }), preroll: 700, search: true });
-// 7. Wallpaper
+// 6. Wallpaper
 scenes.push({ beats: 1, url: stage('type', { text: 'Your wallpaper.' }), cue: 'type' });
 scenes.push({ beats: 4, url: stage('framed', { src: app('code=0&temp=11&hour=17.2&wind=5&name=Tokyo'), desk: 1, s: .8, push: 1.03, dur: 2000 }), preroll: 500, wallpaper: true });
-// 8. End card
+// 7. End card
 scenes.push({ beats: 6, url: stage('card'), cue: 'logo' });
 
 (async () => {

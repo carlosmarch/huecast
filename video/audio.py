@@ -63,11 +63,12 @@ def noise(sec):
 
 # ---------------------------------------------------------------- music
 # The edit drives the music: staccato stabs on the type cards, the groove
-# from the hero shot to the end card, a held chord under the logo.
+# from the first match cut to the end card, a held chord under the logo.
 CHORDS = [[53, 57, 60, 64], [57, 60, 64, 67], [50, 53, 57, 60, 64], [48, 52, 55, 62]]
 BAR = 4 * BEAT
 first = lambda name: next(c['t'] / 1000 for c in cues['cues'] if c['name'] == name)
-groove_from, groove_to = first('hero'), first('logo')
+groove_from = next(c['t'] / 1000 for c in cues['cues'] if c['name'].startswith('m-'))
+groove_to = first('logo')
 chord_at = lambda t: CHORDS[int(t / BAR) % 4]
 
 
@@ -270,6 +271,8 @@ for c in cues['cues']:
         place(WEATHER[name](0.3), at, 0.3)
         place(hit() * 0.6, at, 0.35)
     elif name.startswith('m-'):               # match cut
+        if abs(at - groove_from) < 1e-6:
+            place(boom(), at, 0.45)
         place(WEATHER[name[2:]](0.5), at, 0.22)
     elif name == 'hero':
         place(whoosh(), at, 0.25)
