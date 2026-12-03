@@ -33,6 +33,25 @@ const WEATHERY = ['rain', 'snow', 'storm', 'fog'];
 const VIVID = sky => '.sun.is-veiled{background:#fff!important;filter:none!important}.sky__darken{opacity:0!important}' +
   `.sky{filter:saturate(${WEATHERY.includes(sky) ? 2.1 : 1.15}) contrast(1.06)}`;
 
+/* A saved scene for the timeline shot: snow in every hour of the next day
+   (demo mode makes up random weather after the first hours). The app opens
+   a saved scene's whole forecast when its link matches a pin */
+function snowyScene(q) {
+  const p = new URLSearchParams(`saved=1&${q}`);
+  p.sort();
+  const now = Date.UTC(2026, 11, 3, 12) / 1000;
+  const offset = Math.round((22.5 - 12) * 3600);
+  const hours = [{ time: now, temp: -3, code: 75, isDay: false, wind: 10, data: { snow: 4 }, isNow: true }];
+  const codes = [75, 75, 73, 75, 86, 73, 71, 73, 75, 85, 73, 71, 71, 73, 75, 86, 75, 73, 73, 75, 86, 75, 73, 75];
+  for (let i = 0; i < 24; i++) {
+    const t = now - (now % 3600) + 3600 * (i + 1);
+    const lh = new Date((t + offset) * 1000).getUTCHours();
+    hours.push({ time: t, temp: -6 + Math.sin(((lh - 9) / 24) * Math.PI * 2) * 5, code: codes[i], isDay: lh >= 7 && lh < 20,
+      wind: 12, data: { snow: [1, 2.5, 4, 6][i % 4] } });
+  }
+  return { name: 'Tromsø', label: 'Tromsø', demo: p.toString(), forecast: { offset, hours }, selected: 0 };
+}
+
 const scenes = [];
 // 1. Cold open: a word, then its sky, on every beat; solid suns first
 for (const [word, sky] of [['Heat.', 'heat'], ['Rain.', 'rain'], ['Snow.', 'snow'], ['Storm.', 'storm'], ['Fog.', 'fog'], ['Dusk.', 'dusk']]) {
@@ -48,13 +67,16 @@ for (const sky of ['night', 'heat', 'storm', 'snow', 'dawn', 'rain', 'fog', 'dus
 }
 // 4. Timeline
 scenes.push({ beats: 1, url: stage('type', { text: 'Drag through <em>time.</em>' }), cue: 'type' });
-scenes.push({ beats: 5, url: stage('framed', { src: app('code=1&temp=23&hour=13&wind=8&name=Valencia'), s: .8, push: 1.03, dur: 2500 }), preroll: 700, scrub: true });
+const TROMSO = 'code=75&snow=4&temp=-3&hour=22.5&wind=10&name=Troms%C3%B8';
+scenes.push({ beats: 5, url: stage('framed', { src: app(TROMSO), s: .8, push: 1.03, dur: 2500 }), preroll: 900, scrub: true,
+  css: '.sky{filter:saturate(1.6)}', pin: snowyScene(TROMSO) });
 // 5. Search
 scenes.push({ beats: 1, url: stage('type', { text: 'Any city.', theme: 'light' }), cue: 'type' });
 scenes.push({ beats: 4, url: stage('framed', { src: app('code=2&temp=2&hour=23.5&wind=8&name=Barcelona'), s: .8, push: 1.03, dur: 2000 }), preroll: 700, search: true });
 // 6. Wallpaper
 scenes.push({ beats: 1, url: stage('type', { text: 'Your wallpaper.' }), cue: 'type' });
-scenes.push({ beats: 4, url: stage('framed', { src: app('code=0&temp=11&hour=17.2&wind=5&name=Tokyo'), desk: 1, s: .8, push: 1.03, dur: 2000 }), preroll: 500, wallpaper: true });
+// a long press turns on wallpaper mode, then the window grows until the sky is the whole frame
+scenes.push({ beats: 6, url: stage('framed', { src: app('code=0&temp=32&hour=19.6&wind=2&name=Seville'), desk: 1, s: .8, push: 1, dur: 3000 }), preroll: 500, wallpaper: true });
 // 7. End card
 scenes.push({ beats: 6, url: stage('card'), cue: 'logo' });
 
@@ -88,12 +110,13 @@ scenes.push({ beats: 6, url: stage('card'), cue: 'logo' });
   const advance = ms => Promise.all(page.frames().map(f => f.evaluate(ms => window.__advance?.(ms), ms).catch(() => {})));
 
   for (const [si, s] of scenes.entries()) {
+    if (s.pin) await page.evaluate(pin => localStorage.setItem('tc-pins', JSON.stringify([pin])), s.pin);
     await page.goto(s.url, { waitUntil: 'networkidle' });
     await page.evaluate(() => document.fonts.ready);
     const appFrame = page.frames().find(f => f !== page.mainFrame());
     if (appFrame) {
       await appFrame.evaluate(() => document.fonts.ready);
-      await appFrame.addStyleTag({ content: '.search__empty{visibility:hidden}' + (s.vivid ? VIVID(s.vivid) : '') });
+      await appFrame.addStyleTag({ content: '.search__empty{visibility:hidden}' + (s.vivid ? VIVID(s.vivid) : '') + (s.css || '') });
     }
     if (s.preroll) {
       // the stage camera must not move during the preroll: advance the app only
@@ -151,6 +174,7 @@ scenes.push({ beats: 6, url: stage('card'), cue: 'logo' });
       at(300, async () => { await page.mouse.move(px, py); await page.mouse.down(); await finger(px, py, 'on down'); cue(300, 'press'); });
       at(1000, async () => { await page.mouse.up(); await finger(px, py, 'on'); cue(900, 'whoosh'); });
       at(1300, () => finger(px, py, ''));
+      at(1450, async () => { await page.evaluate(() => document.body.classList.add('expand')); cue(1450, 'whoosh'); });
     }
 
     actions.sort((a, b) => a.t - b.t);

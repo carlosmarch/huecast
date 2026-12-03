@@ -42,6 +42,13 @@
     padding: 0 12px; font-size: 10px; font-weight: 600; color: #fff; background: rgba(255,255,255,.16); backdrop-filter: blur(20px); }
   .framed .menubar span + span { font-weight: 500; opacity: .9; }
   .framed .menubar b { margin-left: auto; font-weight: 500; }
+  /* the wallpaper takes over: the window grows to fill the frame */
+  .framed #device, .framed .bar, .framed .menubar { transition: transform 1s cubic-bezier(.65,0,.35,1), border-radius 1s cubic-bezier(.65,0,.35,1),
+    box-shadow 1s ease, height 1s cubic-bezier(.65,0,.35,1), opacity .5s ease, top 1s cubic-bezier(.65,0,.35,1); }
+  .expand.framed #device { transform: scale(1); border-radius: 0; box-shadow: none; }
+  .expand.framed .bar { height: 0; }
+  .expand.framed .bar i, .expand.framed .bar span { opacity: 0; }
+  .expand.framed .menubar { opacity: 0; top: 0; }
 
   /* desktop: the app as the wallpaper, a plain menu bar on top */
   .desktop .menubar { position: absolute; top: 0; left: 0; right: 0; height: 20px; z-index: 2; display: flex; gap: 18px; align-items: center;
@@ -63,7 +70,7 @@
   .card h1 { margin: 20px 0 0; font-size: 76px; font-weight: 700; letter-spacing: -0.045em; animation: rise 1s cubic-bezier(.2,.8,.2,1) .15s both; }
   .card p { margin: 8px 0 0; font-size: 24px; font-weight: 500; color: #a1a1a6; letter-spacing: -0.01em; animation: rise 1s cubic-bezier(.2,.8,.2,1) .3s both; }
   .card .cta { margin-top: 30px; font-size: 17px; font-weight: 600; animation: rise 1s cubic-bezier(.2,.8,.2,1) .9s both; }
-  .card .cta span { background: linear-gradient(100deg, #FFB400, #EB586F); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .card .cta span { color: #fff; }
   @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 
   /* the finger */
