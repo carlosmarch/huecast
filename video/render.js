@@ -15,37 +15,43 @@ const F = 1000 / FPS;
 const app = q => `demo&saved=1&${q}`;
 const stage = (mode, p = {}) => `${STAGE}?${new URLSearchParams({ mode, ...p })}`;
 
-// skies: [query, sound]
+// skies: vivid colour pairs (temperature × hour) and the strongest weather
 const SKY = {
-  rain: 'code=63&temp=15&hour=16.5&wind=28&name=Lisbon',
-  snow: 'code=75&temp=-7&hour=10.5&wind=10&name=Oslo',
-  storm: 'code=95&temp=27&hour=20.2&wind=22&name=Manila',
-  fog: 'code=45&temp=9&hour=8.6&wind=3&name=London',
-  heat: 'code=0&temp=41&hour=12.6&wind=12&name=Dubai',
-  night: 'code=0&temp=-4&hour=23.4&wind=4&name=Reykjav%C3%ADk',
+  heat: 'code=0&temp=38&hour=13&wind=12&name=Dubai',
+  rain: 'code=65&rain=60&temp=1&hour=12&wind=50&name=Lisbon',
+  snow: 'code=75&snow=8&temp=-20&hour=15&wind=25&name=Oslo',
+  storm: 'code=99&rain=40&temp=35&hour=19.8&wind=40&name=Manila',
+  fog: 'code=45&vis=100&temp=-10&hour=7.3&wind=2&name=London',
+  dusk: 'code=0&temp=12&hour=19.3&wind=4&name=Cape%20Town',
+  night: 'code=0&temp=-20&hour=4.5&wind=2&name=Reykjav%C3%ADk',
   dawn: 'code=0&temp=7&hour=7.6&wind=6&name=Kyoto',
-  dusk: 'code=1&temp=22&hour=18.9&wind=8&name=Cape%20Town',
 };
+// the solid sun and the full colour of the sky for the cold open and the montage:
+// no grey veil, and the sky
+// heavy weather lays over it, graded back up (the app drains colour in bad weather)
+const WEATHERY = ['rain', 'snow', 'storm', 'fog'];
+const VIVID = sky => '.sun.is-veiled{background:#fff!important;filter:none!important}.sky__darken{opacity:0!important}' +
+  `.sky{filter:saturate(${WEATHERY.includes(sky) ? 2.1 : 1.15}) contrast(1.06)}`;
 
 const scenes = [];
-// 1. Cold open: a word, then its sky, on every beat
-for (const [word, sky] of [['Rain.', 'rain'], ['Snow.', 'snow'], ['Storm.', 'storm'], ['Fog.', 'fog'], ['Heat.', 'heat'], ['Night.', 'night']]) {
+// 1. Cold open: a word, then its sky, on every beat; solid suns first
+for (const [word, sky] of [['Heat.', 'heat'], ['Rain.', 'rain'], ['Snow.', 'snow'], ['Storm.', 'storm'], ['Fog.', 'fog'], ['Dusk.', 'dusk']]) {
   scenes.push({ frames: 7, url: stage('type', { text: word }), cue: 'type' });
-  scenes.push({ frames: 8, url: stage('full', { src: app(SKY[sky] + '&wallpaper'), z: 1.6, ty: '82px', push: 1.05, dur: 270 }), preroll: 1200, cue: sky });
+  scenes.push({ frames: 8, url: stage('full', { src: app(SKY[sky] + '&wallpaper'), z: 1.25, ty: '82px', push: 1.04, dur: 270 }), preroll: 1200, cue: sky === 'dusk' ? 'dawn' : sky, vivid: sky });
 }
 // 2. The line
 scenes.push({ beats: 1, url: stage('type', { text: 'The weather,' }), cue: 'type' });
 scenes.push({ beats: 1, url: stage('type', { text: '<em>drawn.</em>', theme: 'light' }), cue: 'type' });
 // 3. Match cuts: the sun stays, the sky changes on every beat
-for (const sky of ['night', 'dawn', 'heat', 'storm', 'snow', 'fog', 'rain', 'dusk']) {
-  scenes.push({ beats: 1, url: stage('full', { src: app(SKY[sky] + '&wallpaper=info'), z: 1.0, push: 1.03, dur: 500 }), preroll: 1200, cue: 'm-' + sky });
+for (const sky of ['night', 'heat', 'storm', 'snow', 'dawn', 'rain', 'fog', 'dusk']) {
+  scenes.push({ beats: 1, url: stage('full', { src: app(SKY[sky] + '&wallpaper=info'), z: 1.0, push: 1.03, dur: 500 }), preroll: 1200, cue: 'm-' + sky, vivid: sky });
 }
 // 4. Timeline
 scenes.push({ beats: 1, url: stage('type', { text: 'Drag through <em>time.</em>' }), cue: 'type' });
 scenes.push({ beats: 5, url: stage('framed', { src: app('code=1&temp=23&hour=13&wind=8&name=Valencia'), s: .8, push: 1.03, dur: 2500 }), preroll: 700, scrub: true });
 // 5. Search
 scenes.push({ beats: 1, url: stage('type', { text: 'Any city.', theme: 'light' }), cue: 'type' });
-scenes.push({ beats: 4, url: stage('framed', { src: app('code=2&temp=18&hour=21&wind=8&name=Barcelona'), s: .8, push: 1.03, dur: 2000 }), preroll: 700, search: true });
+scenes.push({ beats: 4, url: stage('framed', { src: app('code=2&temp=2&hour=23.5&wind=8&name=Barcelona'), s: .8, push: 1.03, dur: 2000 }), preroll: 700, search: true });
 // 6. Wallpaper
 scenes.push({ beats: 1, url: stage('type', { text: 'Your wallpaper.' }), cue: 'type' });
 scenes.push({ beats: 4, url: stage('framed', { src: app('code=0&temp=11&hour=17.2&wind=5&name=Tokyo'), desk: 1, s: .8, push: 1.03, dur: 2000 }), preroll: 500, wallpaper: true });
@@ -87,7 +93,7 @@ scenes.push({ beats: 6, url: stage('card'), cue: 'logo' });
     const appFrame = page.frames().find(f => f !== page.mainFrame());
     if (appFrame) {
       await appFrame.evaluate(() => document.fonts.ready);
-      await appFrame.addStyleTag({ content: '.search__empty{visibility:hidden}' });
+      await appFrame.addStyleTag({ content: '.search__empty{visibility:hidden}' + (s.vivid ? VIVID(s.vivid) : '') });
     }
     if (s.preroll) {
       // the stage camera must not move during the preroll: advance the app only
