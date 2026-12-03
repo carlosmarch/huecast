@@ -1,0 +1,32 @@
+/* Reel overlay: captions, the finger, the end card */
+#reel { position: fixed; inset: 0; z-index: 9999; pointer-events: none; font-family: 'Inter', system-ui, sans-serif; color: #fff; }
+#reel .cap { position: absolute; left: 40px; top: 50%; transform: translateY(-50%); width: 262px; font-weight: 700; font-size: 34px; line-height: 1.06; letter-spacing: -0.035em; text-shadow: 0 2px 24px rgba(0,0,0,.2); }
+#reel .cap.dark { color: #2a2a2a; text-shadow: none; }
+#reel .cap.scrim { left: 0; right: 0; top: auto; bottom: 0; transform: none; width: auto; padding: 70px 40px 34px;
+  background: linear-gradient(to top, rgba(20,12,8,.95) 50%, rgba(20,12,8,0)); }
+#reel .cap small { display: block; font-size: 12px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; opacity: .75; margin-bottom: 10px; }
+#reel .w { display: inline-block; animation: wIn .55s cubic-bezier(.22,1,.36,1) both; }
+@keyframes wIn { from { opacity: 0; transform: translateY(60%); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+#reel .finger { position: absolute; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%;
+  background: rgba(255,255,255,.35); border: 2px solid rgba(255,255,255,.9); box-shadow: 0 4px 18px rgba(0,0,0,.18);
+  transition: transform .18s cubic-bezier(.22,1,.36,1), opacity .25s ease; opacity: 0; transform: scale(1.3); }
+#reel .finger.on { opacity: 1; transform: scale(1); }
+#reel .finger.down { transform: scale(.78); background: rgba(255,255,255,.55); }
+#reel .flash { position: absolute; inset: 0; background: #fff; animation: flashOut .16s cubic-bezier(.5,0,.75,0) both; }
+@keyframes flashOut { from { opacity: .85; } to { opacity: 0; } }
+.search__empty { visibility: hidden; }
+body.punch .app { animation: punch .35s cubic-bezier(.22,1,.36,1) both; }
+@keyframes punch { from { transform: scale(1.09); filter: contrast(1.25) saturate(1.3); } to { transform: none; filter: none; } }
+#reel .fade { position: absolute; inset: 0; background: #000; animation: fadeBlack .6s ease-in both; }
+@keyframes fadeBlack { from { opacity: 0; } to { opacity: 1; } }
+#reel .fromblack { position: absolute; inset: 0; background: #000; animation: fromBlack .5s ease-out both; }
+@keyframes fromBlack { from { opacity: 1; } to { opacity: 0; } }
+
+/* End card */
+#reel .card { position: absolute; inset: 0; display: grid; place-items: center; align-content: center; gap: 0; text-align: center; }
+#reel .card .icon { width: 112px; height: 112px; animation: pop 1s cubic-bezier(.22,1.4,.36,1) both; filter: drop-shadow(0 18px 34px rgba(86,19,42,.55)); }
+#reel .card h1 { margin: 22px 0 0; font-size: 64px; font-weight: 700; letter-spacing: -0.04em; animation: wIn .7s cubic-bezier(.22,1,.36,1) .25s both; }
+#reel .card p { margin: 12px 0 0; font-size: 19px; font-weight: 500; opacity: .8; animation: wIn .7s cubic-bezier(.22,1,.36,1) .45s both; }
+#reel .card .url { margin-top: 30px; font-size: 15px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; opacity: .9;
+  padding: 12px 22px; border-radius: 999px; background: rgba(255,255,255,.2); animation: wIn .7s cubic-bezier(.22,1,.36,1) .7s both; }
+@keyframes pop { from { opacity: 0; transform: scale(.4) rotate(-12deg); } to { opacity: 1; transform: none; } }
