@@ -1,5 +1,6 @@
-"""Soundtrack for the Huecast reel: a warm 100 BPM loop plus the sound of
-each scene (rain, thunder, snow, taps, ticks, the brand chime), placed from
+"""Soundtrack for the Huecast reel: a 120 BPM track driven by the edit plus the sound of
+each shot (a stab on every type card, the sky's own sound on every cut,
+ticks, taps, typing, the logo chime), placed from
 the cues the renderer writes. The mix wraps around, so it loops seamlessly.
 
     python3 audio.py frames/cues.json reel.wav
@@ -61,62 +62,76 @@ def noise(sec):
 
 
 # ---------------------------------------------------------------- music
-# F maj7 · A m7 · D m9 · C add9   (one chord a bar of 4 beats)
+# The edit drives the music: staccato stabs on the type cards, the groove
+# from the hero shot to the end card, a held chord under the logo.
 CHORDS = [[53, 57, 60, 64], [57, 60, 64, 67], [50, 53, 57, 60, 64], [48, 52, 55, 62]]
 BAR = 4 * BEAT
-bars = int(round(DUR / BAR))
-drums_from = 2 * BAR          # the beat drops with the third scene
-outro = DUR - 6 * BEAT        # end card
+first = lambda name: next(c['t'] / 1000 for c in cues['cues'] if c['name'] == name)
+groove_from, groove_to = first('hero'), first('logo')
+chord_at = lambda t: CHORDS[int(t / BAR) % 4]
 
-for b in range(bars):
-    start = b * BAR
-    ch = CHORDS[b % 4]
-    # pad: detuned saws, lowpassed, slow swell
-    tt = t_(BAR + 1.2)
-    pad = np.zeros(len(tt))
+
+def pad_note(ch, sec, cutoff=1800):
+    tt = t_(sec)
+    s = np.zeros(len(tt))
     for m in ch:
         for det in (-0.08, 0.08):
             ph = 2 * np.pi * midi(m + det) * tt
-            pad += np.sin(ph) + 0.5 * np.sin(2 * ph) + 0.25 * np.sin(3 * ph)
-    pad = fft_filter(pad, hi=1800)
-    shape = np.minimum(tt / 0.5, 1) * np.clip((BAR + 1.2 - tt) / 1.2, 0, 1)
-    place(pad * shape, start, 0.018, pan=-0.15)
-    place(pad * shape, start + 0.012, 0.018, pan=0.15)
+            s += np.sin(ph) + 0.5 * np.sin(2 * ph) + 0.25 * np.sin(3 * ph)
+    return fft_filter(s, hi=cutoff)
 
-    # bass: root on each beat, sidechained feel
-    root = ch[0] - 12
-    if start >= drums_from:
-        for k in range(4):
-            tb = t_(BEAT)
-            s = np.sin(2 * np.pi * midi(root) * tb) + 0.3 * np.sin(4 * np.pi * midi(root) * tb)
-            s *= np.minimum(tb / 0.06, 1) * np.exp(-tb / 0.35)
-            place(s, start + k * BEAT, 0.22)
 
-    # pluck arpeggio in eighths
-    if start >= BAR:
-        pattern = [0, 2, 1, 3, 2, 1, 3, 2]
-        for k in range(8):
-            m = ch[pattern[k] % len(ch)] + 12
-            tp = t_(0.6)
-            s = (np.sin(2 * np.pi * midi(m) * tp) + 0.4 * np.sin(4 * np.pi * midi(m) * tp + 1)) * np.exp(-tp / 0.16)
-            s *= np.minimum(tp / 0.004, 1)
-            place(s, start + k * BEAT / 2, 0.06, pan=0.35 if k % 2 else -0.35)
+def stab(ch, sec=0.22):
+    tt = t_(sec)
+    s = pad_note([m + 12 for m in ch], sec, 5000) * np.exp(-tt / 0.07) * np.minimum(tt / 0.003, 1)
+    return s / (np.abs(s).max() + 1e-9)
 
-# drums
+
+def kick():
+    tk = t_(0.45)
+    f = 45 + 95 * np.exp(-tk / 0.04)
+    return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-tk / 0.18)
+
+
+# a soft bed under everything except the cold open, so the open hits dry
+bars = int(np.ceil(DUR / BAR))
+for b in range(bars):
+    start = b * BAR
+    if start + BAR <= first('type') + 3.0:
+        continue
+    sec = BAR + 1.0
+    tt = t_(sec)
+    shape = np.minimum(tt / 0.4, 1) * np.clip((sec - tt) / 1.0, 0, 1)
+    p = pad_note(chord_at(start), sec) * shape
+    place(p, start, 0.014, pan=-0.2)
+    place(p, start + 0.011, 0.014, pan=0.2)
+
+# the groove
 nbeats = int(round(DUR / BEAT))
 for k in range(nbeats):
     at = k * BEAT
-    if at < drums_from or at >= DUR - 2 * BEAT:
+    if not (groove_from - 0.01 <= at < groove_to - 0.01):
         continue
-    tk = t_(0.45)
-    f = 45 + 95 * np.exp(-tk / 0.04)
-    kick = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-tk / 0.18)
-    place(kick, at, 0.55)
-    hat = fft_filter(noise(0.08), lo=7000) * np.exp(-t_(0.08) / 0.018)
-    place(hat, at + BEAT / 2, 0.12, pan=0.25)
+    place(kick(), at, 0.5)
+    root = chord_at(at)[0] - 12
+    for half in (0, 1):                       # eighth-note bass
+        tb = t_(BEAT / 2)
+        s = np.sin(2 * np.pi * midi(root) * tb) + 0.35 * np.sin(4 * np.pi * midi(root) * tb)
+        s *= np.minimum(tb / 0.01, 1) * np.exp(-tb / 0.12)
+        place(s, at + half * BEAT / 2, 0.2 if half else 0.26)
+    hat = fft_filter(noise(0.06), lo=7000) * np.exp(-t_(0.06) / 0.015)
+    place(hat, at + BEAT / 2, 0.12, pan=0.3)
+    place(hat * 0.5, at + BEAT / 4, 0.1, pan=-0.3)
+    place(hat * 0.5, at + 3 * BEAT / 4, 0.1, pan=-0.3)
     if k % 2 == 1:
         clap = fft_filter(noise(0.25), lo=900, hi=5000) * np.exp(-t_(0.25) / 0.06)
-        place(clap, at, 0.18)
+        place(clap, at, 0.2)
+    ch = chord_at(at)                         # sixteenth plucks
+    for q in range(4):
+        m = ch[(k * 4 + q * 3) % len(ch)] + 24
+        tp = t_(0.3)
+        s = np.sin(2 * np.pi * midi(m) * tp) * np.exp(-tp / 0.08) * np.minimum(tp / 0.003, 1)
+        place(s, at + q * BEAT / 4, 0.035, pan=0.4 if q % 2 else -0.4)
 
 # ---------------------------------------------------------------- sounds
 def boom():
@@ -157,15 +172,16 @@ def thunder(sec):
 
 
 def sparkle(sec):
-    s = np.zeros(int(sec * SR))
+    n = int(sec * SR)
+    s = np.zeros(n)
     notes = [84, 88, 91, 96, 93, 89]
-    for i in range(14):
-        at = rng.uniform(0, sec - 0.5)
+    for _ in range(max(3, int(sec * 6))):
         m = notes[rng.integers(len(notes))]
         tt = t_(0.5)
-        b = np.sin(2 * np.pi * midi(m) * tt) * np.exp(-tt / 0.15)
-        p = int(at * SR)
-        s[p:p + len(b)] += b * rng.uniform(0.4, 1)
+        b = np.sin(2 * np.pi * midi(m) * tt) * np.exp(-tt / 0.15) * rng.uniform(0.4, 1)
+        p = int(rng.uniform(0, max(sec - 0.1, 0.01)) * SR)
+        k = min(len(b), n - p)
+        s[p:p + k] += b[:k]
     return s
 
 
@@ -235,47 +251,53 @@ def chime():
     return s
 
 
-scene_starts = sorted({c['t'] for c in cues['cues'] if c['name'] in ('rain', 'thunder', 'snow')})
+WEATHER = {
+    'rain': lambda s: rain(s) * 0.9,
+    'snow': lambda s: sparkle(s) * 1.4,
+    'storm': lambda s: thunder(s) * 0.9,
+    'fog': lambda s: fft_filter(noise(s), lo=200, hi=900) * np.sin(np.pi * t_(s) / s) * 0.5,
+    'heat': lambda s: fft_filter(noise(s), lo=60, hi=300) * np.minimum(t_(s) / 0.02, 1) * 0.8,
+    'night': lambda s: sparkle(s) * 0.9,
+    'dawn': lambda s: sparkle(s) * 0.7,
+    'dusk': lambda s: fft_filter(noise(s), lo=400, hi=2000) * np.sin(np.pi * t_(s) / s) * 0.3,
+}
 for c in cues['cues']:
     at, name = c['t'] / 1000, c['name']
-    bed = 4 * BEAT
-    if name == 'boom':
-        place(boom(), at, 0.7)
-    elif name == 'rise':
-        place(riser(2.0), at + 4 * BEAT - 2.0, 0.12)
-        place(sparkle(2.0), at + 0.1, 0.05, pan=0.2)
-    elif name == 'rain':
-        place(rain(bed), at, 0.16)
-    elif name == 'thunder':
-        place(thunder(bed), at, 0.55)
-        place(rain(bed), at, 0.08)
-    elif name == 'snow':
-        place(sparkle(bed), at, 0.07, pan=-0.2)
-        place(fft_filter(noise(bed), lo=300, hi=1500) * np.sin(np.pi * t_(bed) / bed), at, 0.05)
-    elif name == 'hit':
-        place(hit(), at, 0.55)
+    if name == 'type':
+        place(stab(chord_at(at)), at, 0.28)
+        place(kick() * 0.7, at, 0.5)
+    elif name in WEATHER:                     # cold-open sky flash
+        place(WEATHER[name](0.3), at, 0.3)
+        place(hit() * 0.6, at, 0.35)
+    elif name.startswith('m-'):               # match cut
+        place(WEATHER[name[2:]](0.5), at, 0.22)
+    elif name == 'hero':
+        place(whoosh(), at, 0.25)
+        place(boom(), at, 0.45)
     elif name == 'tick':
         place(tick(), at, 0.22, pan=rng.uniform(-0.4, 0.4))
     elif name == 'tap':
         place(tap(), at, 0.35)
     elif name == 'key':
-        place(key(), at, 0.3, pan=rng.uniform(-0.2, 0.2))
+        place(key(), at, 0.32, pan=rng.uniform(-0.2, 0.2))
     elif name == 'press':
         place(press(), at, 0.25)
     elif name == 'whoosh':
         place(whoosh(), at, 0.3)
-    elif name == 'roll':
-        place(roll(), at, 0.18)
-    elif name == 'chime':
-        place(chime(), at, 0.22)
-        place(boom() * 0.5, at, 0.5)
+    elif name == 'logo':
+        place(chime(), at, 0.24)
+        place(boom() * 0.6, at, 0.5)
+        sec = DUR - at + 0.5
+        tt = t_(sec)
+        held = pad_note(CHORDS[0], sec, 2400) * np.minimum(tt / 0.05, 1) * np.clip((sec - tt) / 1.2, 0, 1)
+        place(held, at, 0.02)
 
 # a gap of near silence right before every cut makes it land harder
 for c in cues['cues']:
-    if c['name'] in ('hit', 'boom'):
+    if c['name'] == 'type' or c['name'] == 'hero' or c['name'] == 'logo' or c['name'].startswith('m-'):
         e = int(round(c['t'] / 1000 * SR))
         g = np.ones(int(0.12 * SR))
-        g[-int(0.07 * SR):] = 0.15
+        g[-int(0.05 * SR):] = 0.3
         idx = (e - len(g) + np.arange(len(g))) % N
         mix[idx] *= g[:, None]
 

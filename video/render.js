@@ -1,40 +1,59 @@
-// Renders the Huecast reel frame by frame from the live app (demo mode).
+// Renders the Huecast reel frame by frame from the live app (demo mode),
+// filmed through video/stage.html: type cards, a floating window,
+// close-ups, a match-cut montage and the end card.
 //   node render.js [outDir] [--preview]
-// Needs the repo served at http://localhost:8765 (python3 -m http.server 8765)
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
 
-const ORIGIN = 'http://localhost:8765/';
-const FPS = 30, BPM = 100, BEAT = 60000 / BPM;      // 600 ms a beat
+const STAGE = 'http://localhost:8765/video/stage.html';
+const FPS = 30, BPM = 120, BEAT = 60000 / BPM;       // 500 ms = 15 frames a beat
 const W = 768, H = 432, SCALE = 2.5;                  // 1920 x 1080
 const out = process.argv[2] || 'frames';
 const preview = process.argv.includes('--preview');
+const F = 1000 / FPS;
 
-const demo = q => `${ORIGIN}?demo&saved=1&${q}`;
-const scenes = [
-  // every cut jumps to a contrasting sky: dark, blazing, dark, bright...
-  { beats: 4, url: demo('code=0&temp=-4&hour=23.4&wind=4&name=Reykjav%C3%ADk&wallpaper=info'), preroll: 600,
-    cap: { text: 'The weather,' } },
-  { beats: 4, url: demo('code=0&temp=41&hour=12.6&wind=12&name=Dubai&wallpaper=info'), preroll: 600,
-    cap: { text: 'drawn as a picture.' } },
-  { beats: 4, url: demo('code=95&temp=27&hour=20.2&wind=22&name=Manila&wallpaper=info'), preroll: 150,
-    cap: { small: 'Light', text: 'The hour sets the light.' }, cues: [[0, 'thunder']] },
-  { beats: 4, url: demo('code=75&temp=-7&hour=10.5&wind=10&name=Oslo&wallpaper=info'), preroll: 900,
-    cap: { small: 'Particles', text: 'Snow falls on screen.' }, cues: [[0, 'snow']] },
-  { beats: 4, url: demo('code=63&temp=15&hour=16.5&wind=28&name=Lisbon&wallpaper=info'), preroll: 900,
-    cap: { small: 'Colour', text: 'The temperature paints the sky.' }, cues: [[0, 'rain']] },
-  { beats: 5, url: demo('code=1&temp=23&hour=13&wind=8&name=Valencia'), preroll: 700, scrub: true,
-    cap: { small: 'Timeline', text: 'Drag through the next 24 hours.' } },
-  { beats: 5, url: demo('code=2&temp=18&hour=21&wind=8&name=Barcelona'), preroll: 700, search: true,
-    cap: { small: 'Search', text: 'Any city on Earth.', scrim: true } },
-  { beats: 4, url: demo('code=0&temp=11&hour=17.2&wind=5&name=Tokyo'), preroll: 500, wallpaper: true,
-    cap: { small: 'Wallpaper', text: 'Keep it on your desktop.' } },
-  { beats: 4, url: demo('code=0&temp=7&hour=7.6&wind=6&name=Kyoto'), preroll: 500, units: true,
-    cap: { small: 'Units', text: '°C or °F. One tap.' } },
-  { beats: 6, url: demo('code=0&temp=30&hour=19&wind=0&name=Huecast&wallpaper'), preroll: 0, card: true,
-    cues: [[0, 'chime']] },
-];
+const app = q => `demo&saved=1&${q}`;
+const stage = (mode, p = {}) => `${STAGE}?${new URLSearchParams({ mode, ...p })}`;
+
+// skies: [query, sound]
+const SKY = {
+  rain: 'code=63&temp=15&hour=16.5&wind=28&name=Lisbon',
+  snow: 'code=75&temp=-7&hour=10.5&wind=10&name=Oslo',
+  storm: 'code=95&temp=27&hour=20.2&wind=22&name=Manila',
+  fog: 'code=45&temp=9&hour=8.6&wind=3&name=London',
+  heat: 'code=0&temp=41&hour=12.6&wind=12&name=Dubai',
+  night: 'code=0&temp=-4&hour=23.4&wind=4&name=Reykjav%C3%ADk',
+  dawn: 'code=0&temp=7&hour=7.6&wind=6&name=Kyoto',
+  dusk: 'code=1&temp=22&hour=18.9&wind=8&name=Cape%20Town',
+};
+
+const scenes = [];
+// 1. Cold open: a word, then its sky, on every beat
+for (const [word, sky] of [['Rain.', 'rain'], ['Snow.', 'snow'], ['Storm.', 'storm'], ['Fog.', 'fog'], ['Heat.', 'heat'], ['Night.', 'night']]) {
+  scenes.push({ frames: 7, url: stage('type', { text: word }), cue: 'type' });
+  scenes.push({ frames: 8, url: stage('full', { src: app(SKY[sky] + '&wallpaper'), z: 1.6, ty: '82px', push: 1.05, dur: 270 }), preroll: 1200, cue: sky });
+}
+// 2. The line
+scenes.push({ beats: 1, url: stage('type', { text: 'The weather,' }), cue: 'type' });
+scenes.push({ beats: 1, url: stage('type', { text: '<em>drawn.</em>', theme: 'light' }), cue: 'type' });
+// 3. Hero: the app in a window, turning towards us
+scenes.push({ beats: 6, url: stage('window', { src: app('code=1&temp=24&hour=18.8&wind=8&name=Valencia'), dur: 3000 }), preroll: 200, cue: 'hero' });
+// 4. Match cuts: the sun stays, the sky changes on every beat
+for (const sky of ['night', 'dawn', 'heat', 'storm', 'snow', 'fog', 'rain', 'dusk']) {
+  scenes.push({ beats: 1, url: stage('full', { src: app(SKY[sky] + '&wallpaper=info'), z: 1.0, push: 1.03, dur: 500 }), preroll: 1200, cue: 'm-' + sky });
+}
+// 5. Timeline
+scenes.push({ beats: 1, url: stage('type', { text: 'Drag through <em>time.</em>' }), cue: 'type' });
+scenes.push({ beats: 5, url: stage('full', { src: app('code=1&temp=23&hour=13&wind=8&name=Valencia'), z: 1.22, oy: 95, push: 1.03, dur: 2500 }), preroll: 700, scrub: true });
+// 6. Search
+scenes.push({ beats: 1, url: stage('type', { text: 'Any city.', theme: 'light' }), cue: 'type' });
+scenes.push({ beats: 4, url: stage('full', { src: app('code=2&temp=18&hour=21&wind=8&name=Barcelona'), z: 1.05, ox: 30, oy: 20, push: 1.08, dur: 2000 }), preroll: 700, search: true });
+// 7. Wallpaper
+scenes.push({ beats: 1, url: stage('type', { text: 'Your wallpaper.' }), cue: 'type' });
+scenes.push({ beats: 4, url: stage('desktop', { src: app('code=0&temp=11&hour=17.2&wind=5&name=Tokyo'), z: 1.0, push: 1.05, dur: 2000 }), preroll: 500, wallpaper: true });
+// 8. End card
+scenes.push({ beats: 6, url: stage('card'), cue: 'logo' });
 
 (async () => {
   fs.rmSync(out, { recursive: true, force: true });
@@ -45,126 +64,106 @@ const scenes = [
   // city search answers from a fixed file, so the render is repeatable
   const geo = fs.readFileSync(path.join(__dirname, 'geocode-tokyo.json'), 'utf8');
   await ctx.route(/geocoding-api\.open-meteo\.com/, r => r.fulfill({ contentType: 'application/json', body: geo, headers: { 'access-control-allow-origin': '*' } }));
-  await ctx.route(/googletagmanager|google-analytics/, r => r.abort());
-  const css = fs.readFileSync(path.join(__dirname, 'overlay.css'), 'utf8');
-  const iconSvg = fs.readFileSync(path.join(__dirname, '..', 'icons', 'icon.svg'), 'utf8');
+  await ctx.route(/googletagmanager|google-analytics|\/\/api\.open-meteo\.com/, r => r.abort());
+
+  // the repo is served straight from disk, no web server needed
+  const root = path.join(__dirname, '..');
+  const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.ico': 'image/x-icon' };
+  await ctx.route('http://localhost:8765/**', r => {
+    let p = decodeURIComponent(new URL(r.request().url()).pathname);
+    if (p.endsWith('/')) p += 'index.html';
+    const file = path.join(root, p);
+    if (!file.startsWith(root) || !fs.existsSync(file)) return r.fulfill({ status: 404, body: '' });
+    r.fulfill({ body: fs.readFileSync(file), contentType: types[path.extname(file)] || 'application/octet-stream' });
+  });
+  await ctx.route(/\/sw\.js$/, r => r.fulfill({ status: 404, body: '' }));
 
   const page = await ctx.newPage();
   page.on('pageerror', e => console.error('pageerror', e.message));
   const cues = [];
   let frameNo = 0, clock = 0;
-  const step = 1000 / FPS;
+  const advance = ms => Promise.all(page.frames().map(f => f.evaluate(ms => window.__advance?.(ms), ms).catch(() => {})));
 
   for (const [si, s] of scenes.entries()) {
     await page.goto(s.url, { waitUntil: 'networkidle' });
     await page.evaluate(() => document.fonts.ready);
-    await page.addStyleTag({ content: css });
-    await page.evaluate(({ s, iconSvg }) => {
-      const r = document.createElement('div');
-      r.id = 'reel';
-      document.body.append(r);
-      if (s.card) {
-        r.innerHTML = `<div class="card" style="background:linear-gradient(120deg,#FFB400,#EB586F)">
-          <div class="icon">${iconSvg}</div><h1>Huecast</h1>
-          <p>The weather, drawn as a picture.</p><div class="url">huecast.app · Web & Mac</div></div>`;
-      }
-      r.insertAdjacentHTML('beforeend', '<div class="finger"></div>');
-    }, { s, iconSvg });
-    if (s.preroll) await page.evaluate(ms => window.__advance(ms), s.preroll);
+    const appFrame = page.frames().find(f => f !== page.mainFrame());
+    if (appFrame) {
+      await appFrame.evaluate(() => document.fonts.ready);
+      await appFrame.addStyleTag({ content: '.search__empty{visibility:hidden}' });
+    }
+    if (s.preroll) {
+      // the stage camera must not move during the preroll: advance the app only
+      await appFrame.evaluate(ms => window.__advance(ms), s.preroll);
+    }
 
-    const dur = s.beats * BEAT, n = Math.round(dur / step);
+    const n = s.frames || Math.round(s.beats * BEAT / F);
+    const dur = n * F;
     const actions = [];
     const at = (t, fn) => actions.push({ t, fn });
     const finger = (x, y, cls) => page.evaluate(({ x, y, cls }) => {
-      const f = document.querySelector('#reel .finger');
+      const f = document.querySelector('.finger');
       if (x != null) { f.style.left = x + 'px'; f.style.top = y + 'px'; }
       f.className = 'finger ' + cls;
     }, { x, y, cls });
     const cue = (t, name) => cues.push({ t: clock + t, name });
-    cue(0, si === 0 ? 'boom' : 'hit');
-    for (const [t, name] of s.cues || []) cue(t, name);
-
-    if (s.cap) at(120, () => page.evaluate(c => {
-      const words = c.text.split(' ').map((w, i) => `<span class="w" style="animation-delay:${i * 70}ms">${w}</span>`).join(' ');
-      document.querySelector('#reel').insertAdjacentHTML('afterbegin',
-        `<div class="cap ${c.low ? 'low' : ''} ${c.dark ? 'dark' : ''} ${c.scrim ? 'scrim' : ''}">${c.small ? `<small>${c.small}</small>` : ''}${words}</div>`);
-    }, s.cap));
+    const box = sel => appFrame.locator(sel).first().boundingBox();
+    if (s.cue) cue(0, s.cue);
 
     if (s.scrub) {
-      const box = await page.locator('#timeline-track').boundingBox();
-      const y = box.y + box.height / 2;
-      const x0 = box.x + 10, x1 = box.x + box.width - 10;
-      at(300, async () => { await finger(x0, y, 'on'); });
-      at(600, async () => { await page.mouse.move(x0, y); await page.mouse.down(); await finger(x0, y, 'on down'); cue(600, 'tap'); });
-      const t0 = 700, t1 = 2500;
       let lastIdx = -1;
-      for (let t = t0; t <= t1; t += step) {
+      const t0 = 450, t1 = 2150;
+      at(150, async () => { const b = await box('#timeline-track'); await finger(b.x + b.width * 0.04, b.y + b.height / 2, 'on'); });
+      at(400, async () => {
+        const b = await box('#timeline-track');
+        const x = b.x + b.width * 0.04, y = b.y + b.height / 2;
+        await page.mouse.move(x, y); await page.mouse.down(); await finger(x, y, 'on down'); cue(400, 'tap');
+      });
+      for (let t = t0; t <= t1; t += F) {
         at(t, async () => {
           const k = (t - t0) / (t1 - t0);
           const e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
-          const x = x0 + (x1 - x0) * e;
+          const b = await box('#timeline-track');
+          const x = b.x + b.width * (0.04 + 0.9 * e), y = b.y + b.height / 2;
           await page.mouse.move(x, y);
           await finger(x, y, 'on down');
-          const idx = Math.floor(e * 24);
+          const idx = Math.floor(e * 22);
           if (idx !== lastIdx) { lastIdx = idx; cue(t, 'tick'); }
         });
       }
-      at(2600, async () => { await page.mouse.up(); await finger(null, null, 'on'); });
-      at(2900, async () => { await finger(null, null, ''); });
+      at(2250, async () => { await page.mouse.up(); await finger(null, null, 'on'); });
     }
 
     if (s.search) {
-      const b = await page.locator('#btn-search').boundingBox();
-      const bx = b.x + b.width / 2, by = b.y + b.height / 2;
-      at(150, () => finger(bx, by, 'on'));
-      at(400, async () => { await finger(bx, by, 'on down'); cue(400, 'tap'); });
-      at(520, async () => { await page.$eval('#btn-search', e => e.click()); await finger(bx, by, ''); });
-      [...'Tokyo'].forEach((ch, i) => at(900 + i * 130, async () => { await page.keyboard.type(ch); cue(900 + i * 130, 'key'); }));
-      at(2300, async () => {
-        const row = page.locator('#search-results [data-go]').first();
-        const rb = await row.boundingBox();
-        if (rb) { s._row = [rb.x + rb.width * .35, rb.y + rb.height / 2]; await finger(...s._row, 'on'); }
-      });
-      at(2650, async () => { if (s._row) { await finger(...s._row, 'on down'); cue(2650, 'tap'); } });
+      at(0, () => appFrame.$eval('#btn-search', e => e.click()));
+      [...'Tokyo'].forEach((ch, i) => at(300 + i * 110, async () => { await appFrame.locator('#search-input').press(ch === ch.toUpperCase() ? `Shift+${ch}` : ch); cue(300 + i * 110, 'key'); }));
+      at(1350, async () => { const b = await box('#search-results [data-go]'); if (b) { s._row = [b.x + b.width * .3, b.y + b.height / 2]; await finger(...s._row, 'on'); } });
+      at(1650, async () => { if (s._row) { await finger(...s._row, 'on down'); cue(1650, 'tap'); } });
+      at(1800, async () => { if (s._row) await finger(...s._row, 'on'); });
     }
 
     if (s.wallpaper) {
-      const px = W * 0.72, py = H * 0.35;
-      at(300, () => finger(px, py, 'on'));
-      at(500, async () => { await page.mouse.move(px, py); await page.mouse.down(); await finger(px, py, 'on down'); cue(500, 'press'); });
-      at(1250, async () => { await page.mouse.up(); await finger(px, py, 'on'); cue(1150, 'whoosh'); });
-      at(1600, () => finger(px, py, ''));
+      const px = W * 0.74, py = H * 0.4;
+      at(150, () => finger(px, py, 'on'));
+      at(300, async () => { await page.mouse.move(px, py); await page.mouse.down(); await finger(px, py, 'on down'); cue(300, 'press'); });
+      at(1000, async () => { await page.mouse.up(); await finger(px, py, 'on'); cue(900, 'whoosh'); });
+      at(1300, () => finger(px, py, ''));
     }
-
-    if (s.units) {
-      const b = await page.locator('#temp').boundingBox();
-      const tx = b.x + b.width / 2, ty = b.y + b.height / 2;
-      at(500, () => finger(tx, ty, 'on'));
-      at(900, async () => { await finger(tx, ty, 'on down'); cue(900, 'tap'); });
-      at(1000, async () => { await page.$eval('#temp', e => e.click()); await finger(tx, ty, 'on'); cue(1000, 'roll'); });
-      at(1900, async () => { await finger(tx, ty, 'on down'); cue(1900, 'tap'); });
-      at(2000, async () => { await page.$eval('#temp', e => e.click()); await finger(tx, ty, 'on'); cue(2000, 'roll'); });
-      at(2400, () => finger(tx, ty, ''));
-    }
-
-    at(0, () => page.evaluate(() => {
-      document.querySelector('#reel').insertAdjacentHTML('beforeend', '<div class="flash"></div>');
-      document.body.classList.add('punch');
-    }));
 
     actions.sort((a, b) => a.t - b.t);
     for (let i = 0; i < n; i++) {
-      const t = i * step;
+      const t = i * F;
       while (actions.length && actions[0].t <= t + 0.01) await actions.shift().fn();
-      if (!preview || i === Math.round(n * 0.75)) {
-        await page.screenshot({ path: path.join(out, preview ? `scene${si}.jpg` : `${String(frameNo).padStart(5, '0')}.jpg`), type: 'jpeg', quality: 95 });
+      if (!preview || i === Math.floor(n * 0.7)) {
+        await page.screenshot({ path: path.join(out, preview ? `scene${String(si).padStart(2, '0')}.jpg` : `${String(frameNo).padStart(5, '0')}.jpg`), type: 'jpeg', quality: 95 });
       }
       frameNo++;
-      await page.evaluate(ms => window.__advance(ms), step);
+      await advance(F);
     }
     clock += dur;
-    console.log(`scene ${si} done, ${frameNo} frames`);
+    if (!preview) process.stdout.write(`${si} `);
   }
   fs.writeFileSync(path.join(out, 'cues.json'), JSON.stringify({ duration: clock, bpm: BPM, cues }, null, 1));
+  console.log(`\n${frameNo} frames, ${(clock / 1000).toFixed(2)} s`);
   await browser.close();
 })();
