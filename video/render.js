@@ -45,13 +45,13 @@ for (const sky of ['night', 'dawn', 'heat', 'storm', 'snow', 'fog', 'rain', 'dus
 }
 // 5. Timeline
 scenes.push({ beats: 1, url: stage('type', { text: 'Drag through <em>time.</em>' }), cue: 'type' });
-scenes.push({ beats: 5, url: stage('full', { src: app('code=1&temp=23&hour=13&wind=8&name=Valencia'), z: 1.22, oy: 95, push: 1.03, dur: 2500 }), preroll: 700, scrub: true });
+scenes.push({ beats: 5, url: stage('framed', { src: app('code=1&temp=23&hour=13&wind=8&name=Valencia'), s: .8, push: 1.03, dur: 2500 }), preroll: 700, scrub: true });
 // 6. Search
 scenes.push({ beats: 1, url: stage('type', { text: 'Any city.', theme: 'light' }), cue: 'type' });
-scenes.push({ beats: 4, url: stage('full', { src: app('code=2&temp=18&hour=21&wind=8&name=Barcelona'), z: 1.05, ox: 30, oy: 20, push: 1.08, dur: 2000 }), preroll: 700, search: true });
+scenes.push({ beats: 4, url: stage('framed', { src: app('code=2&temp=18&hour=21&wind=8&name=Barcelona'), s: .8, push: 1.03, dur: 2000 }), preroll: 700, search: true });
 // 7. Wallpaper
 scenes.push({ beats: 1, url: stage('type', { text: 'Your wallpaper.' }), cue: 'type' });
-scenes.push({ beats: 4, url: stage('desktop', { src: app('code=0&temp=11&hour=17.2&wind=5&name=Tokyo'), z: 1.0, push: 1.05, dur: 2000 }), preroll: 500, wallpaper: true });
+scenes.push({ beats: 4, url: stage('framed', { src: app('code=0&temp=11&hour=17.2&wind=5&name=Tokyo'), desk: 1, s: .8, push: 1.03, dur: 2000 }), preroll: 500, wallpaper: true });
 // 8. End card
 scenes.push({ beats: 6, url: stage('card'), cue: 'logo' });
 
@@ -143,7 +143,7 @@ scenes.push({ beats: 6, url: stage('card'), cue: 'logo' });
     }
 
     if (s.wallpaper) {
-      const px = W * 0.74, py = H * 0.4;
+      const px = W * 0.7, py = H * 0.42;
       at(150, () => finger(px, py, 'on'));
       at(300, async () => { await page.mouse.move(px, py); await page.mouse.down(); await finger(px, py, 'on down'); cue(300, 'press'); });
       at(1000, async () => { await page.mouse.up(); await finger(px, py, 'on'); cue(900, 'whoosh'); });
