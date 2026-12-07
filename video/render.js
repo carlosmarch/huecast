@@ -56,7 +56,7 @@ const scenes = [];
 // 1. Cold open: a word, then its sky, on every beat; solid suns first
 for (const [word, sky] of [['Heat.', 'heat'], ['Rain.', 'rain'], ['Snow.', 'snow'], ['Storm.', 'storm'], ['Fog.', 'fog'], ['Dusk.', 'dusk']]) {
   scenes.push({ frames: 7, url: stage('type', { text: word }), cue: 'type' });
-  scenes.push({ frames: 8, url: stage('full', { src: app(SKY[sky] + '&wallpaper'), z: 1.25, ty: '82px', push: 1.04, dur: 270 }), preroll: 1200, cue: sky === 'dusk' ? 'dawn' : sky, vivid: sky });
+  scenes.push({ frames: 8, url: stage('full', { src: app(SKY[sky] + '&wallpaper'), z: 1.4, ty: '58px', push: 1.04, dur: 270 }), preroll: 1200, cue: sky === 'dusk' ? 'dawn' : sky, vivid: sky });
 }
 // 2. The line
 scenes.push({ beats: 1, url: stage('type', { text: 'The weather,' }), cue: 'type' });
