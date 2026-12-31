@@ -50,9 +50,7 @@ jobs:
               | grep -E "error:|warning: .*ios/|Test Case|Executed|\*\* |BUILD|failed" \
               || { echo "--- end of the log"; tail -60 /tmp/shots/xcodebuild.log; exit 1; }
           }
-          # built first and tested after: in one go, Xcode sometimes looks for
-          # the app as "Huecast" instead of "Huecast.app" and runs nothing
-          run build-for-testing -project Huecast.xcodeproj -scheme Huecast \
+          run build-for-testing -project Huecast.xcodeproj -scheme "Huecast iOS" \
             -destination "id=$id" -derivedDataPath build CODE_SIGNING_ALLOWED=NO
           plan=$(ls build/Build/Products/*.xctestrun)
           grep -A1 UITargetAppPath "$plan"

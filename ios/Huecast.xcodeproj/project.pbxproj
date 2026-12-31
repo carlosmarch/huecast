@@ -96,7 +96,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		485545434153540000000001 /* Huecast */ = {
+		485545434153540000000001 /* Huecast iOS */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 485545434153540000000021;
 			buildPhases = (
@@ -111,7 +111,7 @@
 			fileSystemSynchronizedGroups = (
 				485545434153540000000005,
 			);
-			name = Huecast;
+			name = "Huecast iOS";
 			packageProductDependencies = (
 				48554543415354000000001B /* HuecastCore */,
 			);
@@ -144,7 +144,7 @@
 		};
 		485545434153540000000018 = {
 			isa = PBXTargetDependency;
-			target = 485545434153540000000001 /* Huecast */;
+			target = 485545434153540000000001 /* Huecast iOS */;
 			targetProxy = 485545434153540000000019;
 		};
 		485545434153540000000019 = {
@@ -152,7 +152,7 @@
 			containerPortal = 485545434153540000000003 /* Project object */;
 			proxyType = 1;
 			remoteGlobalIDString = 485545434153540000000001;
-			remoteInfo = Huecast;
+			remoteInfo = "Huecast iOS";
 		};
 		485545434153540000000003 /* Project object */ = {
 			isa = PBXProject;
@@ -182,7 +182,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				485545434153540000000001 /* Huecast */,
+				485545434153540000000001 /* Huecast iOS */,
 				485545434153540000000002 /* HuecastUITests */,
 			);
 		};
@@ -274,7 +274,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = app.huecast.ios.uitests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				TEST_TARGET_NAME = Huecast;
+				TEST_TARGET_NAME = "Huecast iOS";
 			};
 			name = Debug;
 		};
@@ -285,7 +285,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = app.huecast.ios.uitests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				TEST_TARGET_NAME = Huecast;
+				TEST_TARGET_NAME = "Huecast iOS";
 			};
 			name = Release;
 		};
