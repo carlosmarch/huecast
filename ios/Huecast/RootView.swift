@@ -50,14 +50,12 @@ struct RootView: View {
                 .blendMode(ink.dark ? .exclusion : .normal)
 
             CentreView(model: model, m: m, ink: ink, wallpaper: model.mode == .wallpaper)
-                .shadow(color: .black.opacity(lum > 0.3 && lum <= 0.55 ? 0.18 : 0), radius: 7, y: 1)
 
             if model.mode != .wallpaper {
-                toolbar(m, ink: ink)
-                    .opacity(model.mode == .clean ? 0 : 1)
-                    .offset(y: model.mode == .clean ? -12 : 0)
-                    .allowsHitTesting(model.mode == .full)
-                    .accessibilityHidden(model.mode == .clean)
+                if model.mode == .full {
+                    toolbar(m, ink: ink)
+                        .transition(.opacity.combined(with: .offset(y: -12)))
+                }
 
                 if model.forecast != nil, !failed {
                     TimelineBar(model: model, m: m, ink: ink)
@@ -208,6 +206,7 @@ struct CentreView: View {
         let cur = model.current
         VStack(spacing: 0) {
             headline(cur)
+                .shadow(color: shade, radius: 7, y: 1)
                 .padding(.bottom, m.conditionGap)
                 .hide(wallpaper)
 
@@ -220,10 +219,12 @@ struct CentreView: View {
             Group {
                 if case .failed = model.status { retry } else { temperature(cur) }
             }
+            .shadow(color: shade, radius: 7, y: 1)
             .padding(.top, m.tempGap)
             .hide(wallpaper)
 
             words(cur)
+                .shadow(color: shade, radius: 7, y: 1)
                 .padding(.top, 10)
                 .hide(wallpaper)
         }
@@ -231,6 +232,13 @@ struct CentreView: View {
         .padding(.bottom, m.contentBottom)
         .padding(.horizontal, m.gutter)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    /// a soft shadow keeps white words readable over mid-bright skies; never
+    /// on the circle, whose see-through glow it would turn grey
+    private var shade: Color {
+        let lum = model.current?.luminance ?? 0
+        return .black.opacity(lum > 0.3 && lum <= 0.55 ? 0.18 : 0)
     }
 
     private var isBusy: Bool { model.status == .locating || model.status == .loading }

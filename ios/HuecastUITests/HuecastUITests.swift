@@ -27,7 +27,7 @@ final class HuecastUITests: XCTestCase {
 
     private func waitGone(_ e: XCUIElement, _ message: String) {
         let gone = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: e)
-        XCTAssertEqual(XCTWaiter.wait(for: [gone], timeout: 5), .completed, message)
+        XCTAssertEqual(XCTWaiter.wait(for: [gone], timeout: 20), .completed, message)
     }
 
     private let storm = "demo&code=95&temp=24&hour=19.5&wind=40&name=Miami, US"
@@ -140,6 +140,9 @@ final class HuecastUITests: XCTestCase {
         XCTAssertTrue(el("back").waitForExistence(timeout: 5))
         sleep(2); shot("how-1")
         for i in 2...7 { app.swipeUp(); sleep(1); shot("how-\(i)") }
+        let end = app.staticTexts["Privacy"].firstMatch
+        for _ in 0..<5 where !end.isHittable { app.swipeUp(); sleep(1) }
+        XCTAssertTrue(end.isHittable, "the page scrolls to its end, over the sample timeline too")
         el("back").tap()
         XCTAssertTrue(el("timeline").waitForExistence(timeout: 5))
     }

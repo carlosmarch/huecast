@@ -2,9 +2,9 @@ name: iOS app
 
 on:
   push:
-    paths: ['ios/**', 'macos/Sources/**', 'macos/Package.swift', '.github/workflows/ios.yml']
+    paths: ['ios/**', '!ios/**/*.md', 'macos/Sources/**', 'macos/Package.swift', '.github/workflows/ios.yml']
   pull_request:
-    paths: ['ios/**', 'macos/Sources/**', 'macos/Package.swift', '.github/workflows/ios.yml']
+    paths: ['ios/**', '!ios/**/*.md', 'macos/Sources/**', 'macos/Package.swift', '.github/workflows/ios.yml']
   workflow_dispatch:
 
 permissions:
@@ -42,10 +42,14 @@ jobs:
           xcrun simctl list devices available | grep -E 'iPhone|iPad' || true
           only=(); for t in ${{ matrix.tests }}; do only+=("-only-testing:HuecastUITests/HuecastUITests/$t"); done
           set -o pipefail
+          # start the simulator first, so a slow boot doesn't count against the tests
+          id=$(xcrun simctl list devices available | grep -F '${{ matrix.device }} (' | tail -1 | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl bootstatus "$id" -b
           xcodebuild test -project Huecast.xcodeproj -scheme Huecast \
-            -destination 'platform=iOS Simulator,name=${{ matrix.device }}' \
-            "${only[@]}" -derivedDataPath build CODE_SIGNING_ALLOWED=NO 2>&1 \
-            | grep -E "error:|warning: .*ios/|Test Case|Executed|\*\* |BUILD|failed"
+            -destination "id=$id" \
+            "${only[@]}" -derivedDataPath build CODE_SIGNING_ALLOWED=NO 2>&1 | tee /tmp/shots/xcodebuild.log \
+            | grep -E "error:|warning: .*ios/|Test Case|Executed|\*\* |BUILD|failed" \
+            || { echo "--- end of the log"; tail -60 /tmp/shots/xcodebuild.log; exit 1; }
       - uses: actions/upload-artifact@v4
         if: always()
         with:

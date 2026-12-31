@@ -17,12 +17,16 @@ struct HowView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                Text("How to read\nthe sky")
-                    .font(Type.inter(38, .semibold)).tracking(-1.3)
-                    .foregroundStyle(Self.text)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text("How to read").frame(height: 39.5)
+                    Text("the sky").frame(height: 39.5)
+                }
+                .font(Type.inter(38, .semibold)).tracking(-1.3)
+                .foregroundStyle(Self.text)
+                .accessibilityElement(children: .combine)
                     .accessibilityAddTraits(.isHeader)
                 (Text("Everything on screen is drawn from the forecast for that place and hour. No photos, no icons. ")
-                    + Text("[New here? Start with the overview\u{a0}›](https://huecast.app/product/)"))
+                    + Text("[New\u{a0}here?\u{a0}Start\u{a0}with\u{a0}the\u{a0}overview\u{a0}›](https://huecast.app/product/)"))
                     .font(Type.inter(17)).lineSpacing(6)
                     .foregroundStyle(Self.soft).tint(Self.text)
                     .padding(.top, 20)
@@ -401,6 +405,8 @@ private struct SampleTimeline: View {
 
     @State private var selected = 0
     @State private var direction = 0
+    /// which way this drag set off
+    @GestureState private var sideways: Bool?
 
     var body: some View {
         let s = Self.skies[selected]
@@ -415,7 +421,15 @@ private struct SampleTimeline: View {
                          gap: 3, padTop: 14, padBottom: 12, lineBottom: 5)
                     .contentShape(Rectangle())
                     // sideways only, so the page still scrolls over it
-                    .gesture(DragGesture(minimumDistance: 6).onChanged { select($0.location.x / g.size.width) })
+                    .simultaneousGesture(DragGesture(minimumDistance: 6)
+                        .updating($sideways) { v, s, _ in
+                            if s == nil { s = abs(v.translation.width) > abs(v.translation.height) }
+                        }
+                        .onChanged { v in
+                            if sideways ?? (abs(v.translation.width) > abs(v.translation.height)) {
+                                select(v.location.x / g.size.width)
+                            }
+                        })
                     .onTapGesture { select($0.x / g.size.width) }
             }
             .frame(height: 82)

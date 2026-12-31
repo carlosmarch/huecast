@@ -78,7 +78,6 @@ private struct PictureView: View {
         let engine = SceneEngine()
         engine.anchor = sunFrame.minY...max(sunFrame.maxY, sunFrame.minY)
         engine.set(sky.scene, instant: true)
-        let lum = sky.luminance
 
         return ZStack {
             CSSGradient(from: sky.timeColor, to: sky.tempColor)
@@ -86,7 +85,6 @@ private struct PictureView: View {
             Canvas { ctx, size in engine.draw(ctx, size: size, time: 1, still: true) }
                 .blendMode(ink.dark ? .exclusion : .normal)
             CentreView(model: model, m: m, ink: ink, wallpaper: model.mode == .wallpaper)
-                .shadow(color: .black.opacity(lum > 0.3 && lum <= 0.55 ? 0.18 : 0), radius: 7, y: 1)
             if model.mode != .wallpaper {
                 TimelineBar(model: model, m: m, ink: ink).frame(maxHeight: .infinity, alignment: .bottom)
             }
