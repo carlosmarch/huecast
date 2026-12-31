@@ -77,6 +77,10 @@ public struct SearchResult: Hashable, Sendable, Identifiable {
     public var lon: Double
     public var id: String { "\(lat),\(lon)" }
     public var place: Place { Place(lat: lat, lon: lon, label: label) }
+
+    public init(name: String, region: String, label: String, lat: Double, lon: Double) {
+        self.name = name; self.region = region; self.label = label; self.lat = lat; self.lon = lon
+    }
 }
 
 public enum WeatherError: LocalizedError {

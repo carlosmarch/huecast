@@ -87,11 +87,14 @@ public enum Conditions {
     public static let mistVisibility = 5000.0
     public static let haloBelow = -5.0
 
-    struct Step { var name: String; var max = Double.infinity; var min = 0.0
-                  var count = 0; var clouds = 0; var darken = 0.0; var lift = 0.0; var wind = 0
-                  var flash = 0.0 }
+    public struct Step: Sendable {
+        public var name: String
+        public var max = Double.infinity
+        public var min = 0.0
+        var count = 0, clouds = 0, darken = 0.0, lift = 0.0, wind = 0, flash = 0.0
+    }
 
-    static let rainSteps = [
+    public static let rainSteps = [
         Step(name: "Drizzle", max: 0.5, count: 25, clouds: 6),
         Step(name: "Light", max: 2.5, count: 55, clouds: 8),
         Step(name: "Moderate", max: 7.6, count: 100, clouds: 11, darken: 0.12),
@@ -100,7 +103,7 @@ public enum Conditions {
         Step(name: "Violent", count: 280, clouds: 15, darken: 0.35),
     ]
     // snow brightens the sky (lift) instead of greying it
-    static let snowSteps = [
+    public static let snowSteps = [
         Step(name: "Flurries", max: 0.2, count: 25, clouds: 5, lift: 0.06),
         Step(name: "Light", max: 1, count: 50, clouds: 8, lift: 0.12),
         Step(name: "Moderate", max: 2.5, count: 90, clouds: 11, lift: 0.18),
@@ -108,7 +111,7 @@ public enum Conditions {
         Step(name: "Blizzard", count: 360, clouds: 15, lift: 0.3, wind: 4),
     ]
     // visibility in metres: lower is thicker
-    static let fogSteps = [
+    public static let fogSteps = [
         Step(name: "Mist", min: 1000, count: 3, clouds: 3),
         Step(name: "Fog", min: 200, count: 5, clouds: 5, darken: 0.1),
         Step(name: "Dense fog", min: 0, count: 8, clouds: 6, darken: 0.18),

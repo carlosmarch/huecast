@@ -15,6 +15,8 @@ struct SunState: Hashable {
 struct SunView: View {
     var state: SunState
     var size: CGFloat = 104
+    /// the moon's border; by default it follows the size
+    var ring: CGFloat?
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -85,7 +87,7 @@ struct SunView: View {
             let o = reduceMotion ? 1 : Self.keyframes(p, [(0, 1), (0.5, 0.9), (0.6, 0.6), (1, 1)])
             Circle()
                 .fill(.white.opacity(0.2))
-                .overlay(Circle().strokeBorder(.white, lineWidth: max(1.5, size * 0.058)))
+                .overlay(Circle().strokeBorder(.white, lineWidth: ring ?? max(1.5, size * 0.058)))
                 .opacity(o)
         }
     }

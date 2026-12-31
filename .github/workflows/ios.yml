@@ -1,0 +1,44 @@
+name: iOS app
+
+on:
+  push:
+    paths: ['ios/**', 'macos/Sources/**', 'macos/Package.swift', '.github/workflows/ios.yml']
+  pull_request:
+    paths: ['ios/**', 'macos/Sources/**', 'macos/Package.swift', '.github/workflows/ios.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: macos-15
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: iPhone, device: 'iPhone 16' }
+          - { name: iPad, device: 'iPad (A16)' }
+    defaults:
+      run:
+        working-directory: ios
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and drive the app on ${{ matrix.device }}
+        env:
+          TEST_RUNNER_SHOTS: /tmp/shots
+        run: |
+          mkdir -p /tmp/shots
+          xcodebuild -version
+          xcrun simctl list devices available | grep -E 'iPhone|iPad' || true
+          set -o pipefail
+          xcodebuild test -project Huecast.xcodeproj -scheme Huecast \
+            -destination 'platform=iOS Simulator,name=${{ matrix.device }}' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO 2>&1 \
+            | grep -E "error:|warning: .*ios/|Test Case|Executed|\*\* |BUILD|failed" 
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots-${{ matrix.name }}
+          path: /tmp/shots
