@@ -10,7 +10,7 @@ Needs Xcode 16 or later.
 
 1. Open `ios/Huecast.xcodeproj`.
 2. Pick the **Huecast iOS** scheme (plain Huecast is the Mac app) and a simulator, and press Run.
-3. For a real device, choose your team in **Huecast target → Signing & Capabilities**. The bundle id is `app.huecast.ios`.
+3. For a real device, choose your team in **Huecast iOS target → Signing & Capabilities**. The bundle id is `app.huecast.ios`.
 
 ## What's in it
 

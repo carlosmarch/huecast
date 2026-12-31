@@ -119,11 +119,10 @@ final class HuecastUITests: XCTestCase {
         XCTAssertTrue(el("menu-save").waitForExistence(timeout: 5))
         el("menu-save").tap()
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-        for title in ["Allow", "OK"] where springboard.buttons[title].waitForExistence(timeout: 4) {
-            springboard.buttons[title].tap()
-            break
-        }
-        XCTAssertTrue(app.staticTexts["PICTURE SAVED"].waitForExistence(timeout: 10))
+        // asked once per install
+        let allow = springboard.buttons["Allow"]
+        if allow.waitForExistence(timeout: 30) { allow.tap() }
+        XCTAssertTrue(app.staticTexts["PICTURE SAVED"].waitForExistence(timeout: 30))
         el("menu").tap()
         XCTAssertTrue(el("menu-share").waitForExistence(timeout: 5))
         el("menu-share").tap()

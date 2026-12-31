@@ -27,14 +27,16 @@ struct Picture {
 
     /// Into the photo library
     func save(_ model: AppModel) {
-        guard let url = try? file(model.pictureName) else { model.showToast("Could not save the picture"); return }
+        let name = model.pictureName
         Task {
+            // ask first: drawing takes a moment
             let status = await PHPhotoLibrary.requestAuthorization(for: .addOnly)
             guard status == .authorized || status == .limited else {
                 model.showToast("Allow Photos access in Settings")
                 return
             }
             do {
+                let url = try file(name)
                 try await PHPhotoLibrary.shared().performChanges {
                     PHAssetCreationRequest.forAsset().addResource(with: .photo, fileURL: url, options: nil)
                 }
