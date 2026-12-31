@@ -45,11 +45,18 @@ jobs:
           # start the simulator first, so a slow boot doesn't count against the tests
           id=$(xcrun simctl list devices available | grep -F '${{ matrix.device }} (' | tail -1 | grep -oE '[0-9A-F-]{36}')
           xcrun simctl bootstatus "$id" -b
-          xcodebuild test -project Huecast.xcodeproj -scheme Huecast \
-            -destination "id=$id" \
-            "${only[@]}" -derivedDataPath build CODE_SIGNING_ALLOWED=NO 2>&1 | tee /tmp/shots/xcodebuild.log \
-            | grep -E "error:|warning: .*ios/|Test Case|Executed|\*\* |BUILD|failed" \
-            || { echo "--- end of the log"; tail -60 /tmp/shots/xcodebuild.log; exit 1; }
+          run() {
+            xcodebuild "$@" 2>&1 | tee -a /tmp/shots/xcodebuild.log \
+              | grep -E "error:|warning: .*ios/|Test Case|Executed|\*\* |BUILD|failed" \
+              || { echo "--- end of the log"; tail -60 /tmp/shots/xcodebuild.log; exit 1; }
+          }
+          # built first and tested after: in one go, Xcode sometimes looks for
+          # the app as "Huecast" instead of "Huecast.app" and runs nothing
+          run build-for-testing -project Huecast.xcodeproj -scheme Huecast \
+            -destination "id=$id" -derivedDataPath build CODE_SIGNING_ALLOWED=NO
+          plan=$(ls build/Build/Products/*.xctestrun)
+          grep -A1 UITargetAppPath "$plan"
+          run test-without-building -xctestrun "$plan" -destination "id=$id" "${only[@]}"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -8,6 +8,9 @@
     </BuildActionEntries>
   </BuildAction>
   <TestAction buildConfiguration="Debug" selectedDebuggerIdentifier="Xcode.DebuggerFoundation.Debugger.LLDB" selectedLauncherIdentifier="Xcode.DebuggerFoundation.Launcher.LLDB" shouldUseLaunchSchemeArgsEnv="YES">
+    <MacroExpansion>
+      <BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="485545434153540000000001" BuildableName="Huecast.app" BlueprintName="Huecast" ReferencedContainer="container:Huecast.xcodeproj"/>
+    </MacroExpansion>
     <Testables>
       <TestableReference skipped="NO">
         <BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="485545434153540000000002" BuildableName="HuecastUITests.xctest" BlueprintName="HuecastUITests" ReferencedContainer="container:Huecast.xcodeproj"/>
