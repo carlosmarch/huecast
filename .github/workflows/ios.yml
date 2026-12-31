@@ -10,6 +10,11 @@ on:
 permissions:
   contents: read
 
+# a newer push replaces the run still going
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     runs-on: macos-15
@@ -18,8 +23,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: iPhone, device: 'iPhone 16' }
-          - { name: iPad, device: 'iPad (A16)' }
+          # each device's tests in two halves, side by side
+          - { name: iPhone-1, device: 'iPhone 16', tests: 'testSkies testCleanAndWallpaperViews testUnits testScrub testHowItWorks' }
+          - { name: iPhone-2, device: 'iPhone 16', tests: 'testMenuSaveAndReopenScene testSavePictureAndShare testLandscape testLivePlaceAndNextDays testSearchExploreAndDice' }
+          - { name: iPad-1, device: 'iPad (A16)', tests: 'testSkies testCleanAndWallpaperViews testUnits testScrub testHowItWorks' }
+          - { name: iPad-2, device: 'iPad (A16)', tests: 'testMenuSaveAndReopenScene testSavePictureAndShare testLandscape testLivePlaceAndNextDays testSearchExploreAndDice' }
     defaults:
       run:
         working-directory: ios
@@ -32,11 +40,12 @@ jobs:
           mkdir -p /tmp/shots
           xcodebuild -version
           xcrun simctl list devices available | grep -E 'iPhone|iPad' || true
+          only=(); for t in ${{ matrix.tests }}; do only+=("-only-testing:HuecastUITests/HuecastUITests/$t"); done
           set -o pipefail
           xcodebuild test -project Huecast.xcodeproj -scheme Huecast \
             -destination 'platform=iOS Simulator,name=${{ matrix.device }}' \
-            -derivedDataPath build CODE_SIGNING_ALLOWED=NO 2>&1 \
-            | grep -E "error:|warning: .*ios/|Test Case|Executed|\*\* |BUILD|failed" 
+            "${only[@]}" -derivedDataPath build CODE_SIGNING_ALLOWED=NO 2>&1 \
+            | grep -E "error:|warning: .*ios/|Test Case|Executed|\*\* |BUILD|failed"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
