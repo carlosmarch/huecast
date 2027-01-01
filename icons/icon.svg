@@ -1,12 +1,40 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
-    <linearGradient id="g" x1="1" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#FFB400"/>
+    <linearGradient id="sky" x1=".8" y1="0" x2=".2" y2="1">
+      <stop offset="0" stop-color="#FFCB52"/>
+      <stop offset=".5" stop-color="#FB9440"/>
       <stop offset="1" stop-color="#EB586F"/>
     </linearGradient>
+    <radialGradient id="light" cx=".96" cy=".02" r=".75">
+      <stop offset="0" stop-color="#FFF0BF" stop-opacity=".95"/>
+      <stop offset="1" stop-color="#FFD978" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="pool" cx=".42" cy=".86" r=".58">
+      <stop offset="0" stop-color="#D62A55"/>
+      <stop offset=".45" stop-color="#E0384F" stop-opacity=".7"/>
+      <stop offset="1" stop-color="#EE6A4A" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="bounce" cx="1" cy="1" r=".5">
+      <stop offset="0" stop-color="#FFC9A8" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#FFB08F" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="sun" gradientUnits="userSpaceOnUse" cx="276" cy="196" r="230">
+      <stop offset="0" stop-color="#fff"/>
+      <stop offset=".5" stop-color="#FFFCF9"/>
+      <stop offset="1" stop-color="#FFD3C6"/>
+    </radialGradient>
+    <filter id="shadow" x="-40%" y="-40%" width="180%" height="190%">
+      <feGaussianBlur stdDeviation="24"/>
+    </filter>
+    <clipPath id="tile"><rect width="512" height="512" rx="112"/></clipPath>
   </defs>
-  <rect width="512" height="512" rx="112" fill="url(#g)"/>
-  <rect y="236" width="512" height="10" fill="#fff" opacity=".18"/>
-  <rect y="270" width="512" height="22" fill="#fff" opacity=".12"/>
-  <circle cx="256" cy="256" r="96" fill="#fff"/>
+  <g clip-path="url(#tile)">
+    <rect width="512" height="512" fill="url(#sky)"/>
+    <rect width="512" height="512" fill="url(#pool)"/>
+    <rect width="512" height="512" fill="url(#bounce)"/>
+    <rect width="512" height="512" fill="url(#light)"/>
+    <circle cx="250" cy="292" r="140" fill="#B8123F" opacity=".5" filter="url(#shadow)"/>
+    <!-- The sun, cut by the two cloud bands: a thin one and a thick one -->
+    <path d="M112.1 260A144 144 0 1 1 399.9 260ZM116.6 292A144 144 0 0 0 125.1 316H386.9A144 144 0 0 0 395.4 292ZM154.4 358A144 144 0 0 0 357.6 358Z" fill="url(#sun)" stroke="url(#sun)" stroke-width="16" stroke-linejoin="round"/>
+  </g>
 </svg>
