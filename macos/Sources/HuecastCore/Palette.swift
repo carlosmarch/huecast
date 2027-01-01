@@ -176,7 +176,7 @@ public struct SunIntensity: Sendable, Hashable {
 }
 
 public enum Sky {
-    static let sunSteps: [(min: Double, step: SunIntensity)] = [
+    public static let sunSteps: [(min: Double, step: SunIntensity)] = [
         (40, SunIntensity(name: "Scorching", pulses: 5, big: true, shining: true, blazing: true, duration: 2)),
         (30, SunIntensity(name: "Very hot", pulses: 4, big: true, shining: true, blazing: false, duration: 2.5)),
         (20, SunIntensity(name: "Hot", pulses: 2, big: true, shining: true, blazing: false, duration: 2.5)),

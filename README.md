@@ -33,6 +33,10 @@ The 2016 data visualization weather app (then called Timecast), rebuilt for 2026
 
 A native SwiftUI version lives in [`macos/`](macos/README.md): `cd macos && ./build-app.sh`.
 
+## iPhone and iPad app
+
+A native SwiftUI version of the whole web app lives in [`ios/`](ios/README.md): open `ios/Huecast.xcodeproj` in Xcode.
+
 ## Run
 
 Plain static files, no build step. Serve the repo root over HTTP (ES modules don't load from `file://`):

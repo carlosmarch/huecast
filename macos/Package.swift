@@ -3,8 +3,10 @@ import PackageDescription
 
 let package = Package(
     name: "Huecast",
-    platforms: [.macOS(.v14)],
+    platforms: [.macOS(.v14), .iOS(.v17)],
     products: [
+        // the sky engine, also used by the iOS app (../ios)
+        .library(name: "HuecastCore", targets: ["HuecastCore"]),
         .executable(name: "Huecast", targets: ["Huecast"]),
     ],
     targets: [

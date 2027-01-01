@@ -1,0 +1,62 @@
+name: iOS app
+
+on:
+  push:
+    paths: ['ios/**', '!ios/**/*.md', 'macos/Sources/**', 'macos/Package.swift', '.github/workflows/ios.yml']
+  pull_request:
+    paths: ['ios/**', '!ios/**/*.md', 'macos/Sources/**', 'macos/Package.swift', '.github/workflows/ios.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# a newer push replaces the run still going
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: macos-15
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # each device's tests in two halves, side by side
+          - { name: iPhone-1, device: 'iPhone 16', tests: 'testSkies testCleanAndWallpaperViews testUnits testScrub testHowItWorks' }
+          - { name: iPhone-2, device: 'iPhone 16', tests: 'testMenuSaveAndReopenScene testSavePictureAndShare testLandscape testLivePlaceAndNextDays testSearchExploreAndDice' }
+          - { name: iPad-1, device: 'iPad (A16)', tests: 'testSkies testCleanAndWallpaperViews testUnits testScrub testHowItWorks' }
+          - { name: iPad-2, device: 'iPad (A16)', tests: 'testMenuSaveAndReopenScene testSavePictureAndShare testLandscape testLivePlaceAndNextDays testSearchExploreAndDice' }
+    defaults:
+      run:
+        working-directory: ios
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and drive the app on ${{ matrix.device }}
+        env:
+          TEST_RUNNER_SHOTS: /tmp/shots
+        run: |
+          mkdir -p /tmp/shots
+          xcodebuild -version
+          xcrun simctl list devices available | grep -E 'iPhone|iPad' || true
+          only=(); for t in ${{ matrix.tests }}; do only+=("-only-testing:HuecastUITests/HuecastUITests/$t"); done
+          set -o pipefail
+          # start the simulator first, so a slow boot doesn't count against the tests
+          id=$(xcrun simctl list devices available | grep -F '${{ matrix.device }} (' | tail -1 | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl bootstatus "$id" -b
+          run() {
+            xcodebuild "$@" 2>&1 | tee -a /tmp/shots/xcodebuild.log \
+              | grep -E "error:|warning: .*ios/|Test Case|Executed|\*\* |BUILD|failed" \
+              || { echo "--- end of the log"; tail -60 /tmp/shots/xcodebuild.log; exit 1; }
+          }
+          run build-for-testing -project Huecast.xcodeproj -scheme "Huecast iOS" \
+            -destination "id=$id" -derivedDataPath build CODE_SIGNING_ALLOWED=NO
+          plan=$(ls build/Build/Products/*.xctestrun)
+          grep -A1 UITargetAppPath "$plan"
+          run test-without-building -xctestrun "$plan" -destination "id=$id" "${only[@]}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots-${{ matrix.name }}
+          path: /tmp/shots

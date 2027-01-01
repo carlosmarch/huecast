@@ -1,0 +1,321 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+		48554543415354000000001C /* HuecastCore in Frameworks */ = {isa = PBXBuildFile; productRef = 48554543415354000000001B /* HuecastCore */; };
+		485545434153540000000050 /* SkyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 485545434153540000000040 /* SkyView.swift */; };
+		485545434153540000000040 /* SkyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SkyView.swift; path = ../macos/Sources/Huecast/SkyView.swift; sourceTree = SOURCE_ROOT; };
+		485545434153540000000051 /* SceneView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 485545434153540000000041 /* SceneView.swift */; };
+		485545434153540000000041 /* SceneView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SceneView.swift; path = ../macos/Sources/Huecast/SceneView.swift; sourceTree = SOURCE_ROOT; };
+		485545434153540000000052 /* SunView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 485545434153540000000042 /* SunView.swift */; };
+		485545434153540000000042 /* SunView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SunView.swift; path = ../macos/Sources/Huecast/SunView.swift; sourceTree = SOURCE_ROOT; };
+		485545434153540000000053 /* LocationProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 485545434153540000000043 /* LocationProvider.swift */; };
+		485545434153540000000043 /* LocationProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = LocationProvider.swift; path = ../macos/Sources/Huecast/LocationProvider.swift; sourceTree = SOURCE_ROOT; };
+		485545434153540000000010 /* Huecast.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Huecast.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		485545434153540000000011 /* HuecastUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = HuecastUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		485545434153540000000005 /* Huecast */ = {isa = PBXFileSystemSynchronizedRootGroup; path = Huecast; sourceTree = "<group>"; };
+		485545434153540000000006 /* HuecastUITests */ = {isa = PBXFileSystemSynchronizedRootGroup; path = HuecastUITests; sourceTree = "<group>"; };
+		485545434153540000000004 = {
+			isa = PBXGroup;
+			children = (
+				485545434153540000000005 /* Huecast */,
+				485545434153540000000007 /* Shared with the Mac app */,
+				485545434153540000000006 /* HuecastUITests */,
+				485545434153540000000008 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		485545434153540000000007 = {
+			isa = PBXGroup;
+			children = (
+				485545434153540000000040 /* SkyView.swift */,
+				485545434153540000000041 /* SceneView.swift */,
+				485545434153540000000042 /* SunView.swift */,
+				485545434153540000000043 /* LocationProvider.swift */,
+			);
+			name = "Shared with the Mac app";
+			sourceTree = "<group>";
+		};
+		485545434153540000000008 = {
+			isa = PBXGroup;
+			children = (
+				485545434153540000000010,
+				485545434153540000000011,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		485545434153540000000012 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				485545434153540000000050 /* SkyView.swift in Sources */,
+				485545434153540000000051 /* SceneView.swift in Sources */,
+				485545434153540000000052 /* SunView.swift in Sources */,
+				485545434153540000000053 /* LocationProvider.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		485545434153540000000013 = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				48554543415354000000001C,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		485545434153540000000014 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		485545434153540000000015 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		485545434153540000000016 = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		485545434153540000000017 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		485545434153540000000001 /* Huecast iOS */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 485545434153540000000021;
+			buildPhases = (
+				485545434153540000000012,
+				485545434153540000000013,
+				485545434153540000000014,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				485545434153540000000005,
+			);
+			name = "Huecast iOS";
+			packageProductDependencies = (
+				48554543415354000000001B /* HuecastCore */,
+			);
+			productName = Huecast;
+			productReference = 485545434153540000000010;
+			productType = "com.apple.product-type.application";
+		};
+		485545434153540000000002 /* HuecastUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 485545434153540000000022;
+			buildPhases = (
+				485545434153540000000015,
+				485545434153540000000016,
+				485545434153540000000017,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				485545434153540000000018,
+			);
+			fileSystemSynchronizedGroups = (
+				485545434153540000000006,
+			);
+			name = HuecastUITests;
+			packageProductDependencies = (
+			);
+			productName = HuecastUITests;
+			productReference = 485545434153540000000011;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		485545434153540000000018 = {
+			isa = PBXTargetDependency;
+			target = 485545434153540000000001 /* Huecast iOS */;
+			targetProxy = 485545434153540000000019;
+		};
+		485545434153540000000019 = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 485545434153540000000003 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 485545434153540000000001;
+			remoteInfo = "Huecast iOS";
+		};
+		485545434153540000000003 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					485545434153540000000002 = {
+						TestTargetID = 485545434153540000000001;
+					};
+				};
+			};
+			buildConfigurationList = 485545434153540000000020;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 485545434153540000000004;
+			packageReferences = (
+				48554543415354000000001A /* XCLocalSwiftPackageReference "../macos" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 485545434153540000000008 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				485545434153540000000001 /* Huecast iOS */,
+				485545434153540000000002 /* HuecastUITests */,
+			);
+		};
+		48554543415354000000001A /* XCLocalSwiftPackageReference "../macos" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../macos;
+		};
+		48554543415354000000001B /* HuecastCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = HuecastCore;
+		};
+		485545434153540000000023 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		485545434153540000000024 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		485545434153540000000025 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				GA_API_SECRET = "";
+				GA_MEASUREMENT_ID = "";
+				INFOPLIST_FILE = Support/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = app.huecast.ios;
+				PRODUCT_NAME = Huecast;
+			};
+			name = Debug;
+		};
+		485545434153540000000026 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				GA_API_SECRET = "";
+				GA_MEASUREMENT_ID = "";
+				INFOPLIST_FILE = Support/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = app.huecast.ios;
+				PRODUCT_NAME = Huecast;
+			};
+			name = Release;
+		};
+		485545434153540000000027 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = app.huecast.ios.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_TARGET_NAME = "Huecast iOS";
+			};
+			name = Debug;
+		};
+		485545434153540000000028 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = app.huecast.ios.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_TARGET_NAME = "Huecast iOS";
+			};
+			name = Release;
+		};
+		485545434153540000000020 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				485545434153540000000023 /* Debug */,
+				485545434153540000000024 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		485545434153540000000021 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				485545434153540000000025 /* Debug */,
+				485545434153540000000026 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		485545434153540000000022 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				485545434153540000000027 /* Debug */,
+				485545434153540000000028 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+	};
+	rootObject = 485545434153540000000003 /* Project object */;
+}
