@@ -397,52 +397,6 @@ struct LoaderView: View {
     }
 }
 
-/// The app icon's artwork (icons/icon.svg): its sun, cut by the two cloud
-/// bands, on the glowing sky
-struct IconArt: View {
-    var size: CGFloat
-    var sunScale: Double = 1
-
-    private func rgb(_ r: Double, _ g: Double, _ b: Double, _ a: Double = 1) -> Color {
-        Color(red: r / 255, green: g / 255, blue: b / 255, opacity: a)
-    }
-
-    private func glow(_ stops: [Gradient.Stop], _ x: CGFloat, _ y: CGFloat, _ radius: CGFloat) -> some View {
-        RadialGradient(stops: stops, center: UnitPoint(x: x, y: y), startRadius: 0, endRadius: size * radius)
-    }
-
-    var body: some View {
-        let d = size * 0.594
-        ZStack {
-            LinearGradient(colors: [rgb(255, 203, 82), rgb(251, 148, 64), Color(Tokens.tempVeryHot)],
-                           startPoint: .topTrailing, endPoint: .bottomLeading)
-            glow([.init(color: rgb(214, 42, 85), location: 0),
-                  .init(color: rgb(224, 56, 79, 0.7), location: 0.45),
-                  .init(color: rgb(238, 106, 74, 0), location: 1)], 0.42, 0.86, 0.58)
-            glow([.init(color: rgb(255, 201, 168, 0.9), location: 0),
-                  .init(color: rgb(255, 176, 143, 0), location: 1)], 1, 1, 0.5)
-            glow([.init(color: rgb(255, 240, 191, 0.95), location: 0),
-                  .init(color: rgb(255, 217, 120, 0), location: 1)], 0.96, 0.02, 0.75)
-            Circle()
-                .fill(RadialGradient(colors: [.white, rgb(255, 252, 249), rgb(255, 211, 198)],
-                                     center: UnitPoint(x: 0.57, y: 0.3), startRadius: 0, endRadius: d * 0.76))
-                .frame(width: d, height: d)
-                .mask {
-                    VStack(spacing: 0) {
-                        Rectangle().frame(height: d * 0.54)
-                        Color.clear.frame(height: d * 0.052)
-                        Rectangle().frame(height: d * 0.132)
-                        Color.clear.frame(height: d * 0.085)
-                        Rectangle()
-                    }
-                }
-                .scaleEffect(sunScale)
-        }
-        .frame(width: size, height: size)
-        .clipShape(RoundedRectangle(cornerRadius: size * 0.22, style: .continuous))
-    }
-}
-
 // MARK: - Hardware keyboard: the web app's single keys
 
 private struct Shortcuts: View {

@@ -234,12 +234,17 @@ final class HuecastUITests: XCTestCase {
         let confirm = springboard.buttons.matching(NSPredicate(format: "label CONTAINS 'Add Widget'")).firstMatch
         XCTAssertTrue(confirm.waitForExistence(timeout: 10))
         confirm.tap()
-        sleep(2)
-        XCUIDevice.shared.press(.home)
-        sleep(20); shot("widget-5-home")
-        try? springboard.debugDescription.write(toFile: (ProcessInfo.processInfo.environment["SHOTS"] ?? NSTemporaryDirectory()) + "/springboard.txt",
-                                                atomically: true, encoding: .utf8)
-        let shown = springboard.staticTexts[city].firstMatch
+        // asked once per install, over the new widget
+        let allowWidgets = springboard.alerts.buttons["Allow"]
+        if allowWidgets.waitForExistence(timeout: 20) { allowWidgets.tap() }
+        let done = springboard.buttons["Done"]
+        if done.waitForExistence(timeout: 5) { done.tap() }
+        sleep(15); shot("widget-5-home")
+        if let dir = ProcessInfo.processInfo.environment["SHOTS"] {
+            try? springboard.debugDescription.write(toFile: dir + "/springboard.txt", atomically: true, encoding: .utf8)
+        }
+        let shown = springboard.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS[c] %@", city)).firstMatch
         XCTAssertTrue(shown.waitForExistence(timeout: 40), "the widget shows \(city)")
         shown.tap()
         XCTAssertTrue(el("timeline").waitForExistence(timeout: 40), "a tap opens the app")

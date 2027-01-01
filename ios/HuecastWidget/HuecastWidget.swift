@@ -65,7 +65,7 @@ struct SkyWidgetView: View {
 
     private var large: some View {
         VStack(spacing: 12) {
-            CentreColumn(entry: entry, ink: ink, circle: 84, text: 12).frame(maxHeight: .infinity)
+            CentreColumn(entry: entry, ink: ink, circle: 72, text: 12).frame(maxHeight: .infinity)
             if !entry.skies.isEmpty {
                 HoursAhead(entry: entry, ink: ink, count: Provider.bars).frame(height: 118)
             }
