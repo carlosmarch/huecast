@@ -27,11 +27,6 @@
       <feGaussianBlur stdDeviation="24"/>
     </filter>
     <clipPath id="tile"><rect width="512" height="512" rx="112"/></clipPath>
-    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#fff" stop-opacity=".34"/>
-      <stop offset=".5" stop-color="#fff" stop-opacity=".2"/>
-      <stop offset="1" stop-color="#fff" stop-opacity=".42"/>
-    </linearGradient>
   </defs>
   <g clip-path="url(#tile)">
     <rect width="512" height="512" fill="url(#sky)"/>
@@ -39,15 +34,6 @@
     <rect width="512" height="512" fill="url(#bounce)"/>
     <rect width="512" height="512" fill="url(#light)"/>
     <circle cx="250" cy="292" r="140" fill="#B8123F" opacity=".5" filter="url(#shadow)"/>
-    <!-- The two cloud bands: frosted glass running under the sun -->
-    <g fill="url(#glass)">
-      <rect y="268" width="512" height="16"/>
-      <rect y="324" width="512" height="26"/>
-    </g>
-    <g fill="#fff" opacity=".5">
-      <rect y="268" width="512" height="2"/>
-      <rect y="324" width="512" height="2"/>
-    </g>
     <!-- The sun, cut by the two cloud bands: a thin one and a thick one -->
     <path d="M112.1 260A144 144 0 1 1 399.9 260ZM116.6 292A144 144 0 0 0 125.1 316H386.9A144 144 0 0 0 395.4 292ZM154.4 358A144 144 0 0 0 357.6 358Z" fill="url(#sun)" stroke="url(#sun)" stroke-width="16" stroke-linejoin="round"/>
   </g>

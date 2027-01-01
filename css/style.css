@@ -331,15 +331,12 @@ button {
   border-radius: 50%;
 }
 
-/* Loader: the app icon (icons/icon.svg) at the size of the sun, its sun
-   breathing, cut by two cloud bands of glass that run under it */
+/* Loader: the app icon (icons/icon.svg) at the size of the sun, its sun,
+   cut by two cloud bands, breathing */
 .loader {
-  --glass: linear-gradient(to right, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.42));
   border-radius: 22%;
   overflow: hidden;
   background:
-    var(--glass) 0 54% / 100% 3.1% no-repeat,
-    var(--glass) 0 66.7% / 100% 5.1% no-repeat,
     radial-gradient(75% 75% at 96% 2%, rgba(255, 240, 191, 0.95), rgba(255, 217, 120, 0)),
     radial-gradient(50% 50% at 100% 100%, rgba(255, 201, 168, 0.9), rgba(255, 176, 143, 0)),
     radial-gradient(58% 58% at 42% 86%, #D62A55, rgba(224, 56, 79, 0.7) 45%, rgba(238, 106, 74, 0)),
