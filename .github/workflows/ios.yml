@@ -25,9 +25,9 @@ jobs:
         include:
           # each device's tests in two halves, side by side
           - { name: iPhone-1, device: 'iPhone 16', tests: 'testSkies testCleanAndWallpaperViews testUnits testScrub testHowItWorks' }
-          - { name: iPhone-2, device: 'iPhone 16', tests: 'testMenuSaveAndReopenScene testSavePictureAndShare testLandscape testLivePlaceAndNextDays testSearchExploreAndDice' }
+          - { name: iPhone-2, device: 'iPhone 16', tests: 'testMenuSaveAndReopenScene testSavePictureAndShare testLandscape testLivePlaceAndNextDays testSearchExploreAndDice testWidget' }
           - { name: iPad-1, device: 'iPad (A16)', tests: 'testSkies testCleanAndWallpaperViews testUnits testScrub testHowItWorks' }
-          - { name: iPad-2, device: 'iPad (A16)', tests: 'testMenuSaveAndReopenScene testSavePictureAndShare testLandscape testLivePlaceAndNextDays testSearchExploreAndDice' }
+          - { name: iPad-2, device: 'iPad (A16)', tests: 'testMenuSaveAndReopenScene testSavePictureAndShare testLandscape testLivePlaceAndNextDays testSearchExploreAndDice testWidget' }
     defaults:
       run:
         working-directory: ios
@@ -45,13 +45,15 @@ jobs:
           # start the simulator first, so a slow boot doesn't count against the tests
           id=$(xcrun simctl list devices available | grep -F '${{ matrix.device }} (' | tail -1 | grep -oE '[0-9A-F-]{36}')
           xcrun simctl bootstatus "$id" -b
+          xcrun simctl location "$id" set 40.417,-3.703
           run() {
             xcodebuild "$@" 2>&1 | tee -a /tmp/shots/xcodebuild.log \
               | grep -E "error:|warning: .*ios/|Test Case|Executed|\*\* |BUILD|failed" \
               || { echo "--- end of the log"; tail -60 /tmp/shots/xcodebuild.log; exit 1; }
           }
+          # signed to run locally, so the app group the widget reads works
           run build-for-testing -project Huecast.xcodeproj -scheme "Huecast iOS" \
-            -destination "id=$id" -derivedDataPath build CODE_SIGNING_ALLOWED=NO
+            -destination "id=$id" -derivedDataPath build CODE_SIGN_IDENTITY=-
           plan=$(ls build/Build/Products/*.xctestrun)
           grep -A1 UITargetAppPath "$plan"
           run test-without-building -xctestrun "$plan" -destination "id=$id" "${only[@]}"

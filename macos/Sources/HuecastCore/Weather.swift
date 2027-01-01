@@ -67,6 +67,24 @@ public struct Forecast: Codable, Hashable, Sendable {
     public init(offset: Double, next: [Hour], days: [Day], daylight: [SunTimes]) {
         self.offset = offset; self.next = next; self.days = days; self.daylight = daylight
     }
+
+    /// The hours from a moment on, even when it's long after the forecast
+    /// was fetched. The first is the one under way, as "now". Empty once the
+    /// forecast has run out. t: unix seconds
+    public func hours(from t: Double, count: Int) -> [Hour] {
+        var all = next
+        for day in days {
+            let last = all.last?.time ?? -.infinity
+            all += day.hours.filter { $0.time > last }
+        }
+        guard count > 0, let first = all.first else { return [] }
+        // a clock slightly behind the server's still gets the first hour
+        let i = t < first.time ? 0 : all.lastIndex { $0.time <= t } ?? 0
+        guard abs(t - all[i].time) < 3600 else { return [] }
+        var hours = Array(all[i...].prefix(count))
+        for j in hours.indices { hours[j].isNow = j == 0 }
+        return hours
+    }
 }
 
 public struct SearchResult: Hashable, Sendable, Identifiable {

@@ -195,4 +195,60 @@ final class HuecastUITests: XCTestCase {
         sleep(3); shot("coldest")
         XCTAssertFalse(app.staticTexts["REYKJAVIK, IS"].exists)
     }
+
+    // MARK: - Widget
+
+    /// Opens the app where you are, then adds the widget from the gallery:
+    /// it must show the place the app found, which it gets from the app
+    func testWidget() {
+        app.launchArguments = ["-unit", "C"]
+        app.launch()
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let allow = springboard.buttons["Allow While Using App"]
+        if allow.waitForExistence(timeout: 20) { allow.tap() }
+        XCTAssertTrue(el("timeline").waitForExistence(timeout: 60))
+        let city = el("city").label
+        XCTAssertFalse(city.isEmpty)
+
+        XCUIDevice.shared.press(.home)
+        sleep(2)
+        springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.72)).press(forDuration: 2.5)
+        sleep(1); shot("widget-0-edit")
+        let edit = springboard.buttons["Edit"]
+        if edit.waitForExistence(timeout: 5) { edit.tap() }
+        let add = springboard.buttons["Add Widget"]
+        XCTAssertTrue(add.waitForExistence(timeout: 10))
+        add.tap()
+        let search = springboard.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 20))
+        search.tap()
+        search.typeText("Huecast")
+        sleep(3); shot("widget-1-search")
+        let result = springboard.descendants(matching: .any)
+            .matching(NSPredicate(format: "label BEGINSWITH 'Huecast' AND elementType != %d", XCUIElement.ElementType.searchField.rawValue))
+            .allElementsBoundByIndex.last { $0.isHittable }
+        result?.tap()
+        sleep(4); shot("widget-2-small")
+        springboard.swipeLeft(); sleep(2); shot("widget-3-medium")
+        springboard.swipeLeft(); sleep(2); shot("widget-4-large")
+        let confirm = springboard.buttons.matching(NSPredicate(format: "label CONTAINS 'Add Widget'")).firstMatch
+        XCTAssertTrue(confirm.waitForExistence(timeout: 10))
+        confirm.tap()
+        // asked once per install, over the new widget
+        let allowWidgets = springboard.alerts.buttons["Allow"]
+        if allowWidgets.waitForExistence(timeout: 20) { allowWidgets.tap() }
+        let done = springboard.buttons["Done"]
+        if done.waitForExistence(timeout: 5) { done.tap() }
+        sleep(15); shot("widget-5-home")
+        if let dir = ProcessInfo.processInfo.environment["SHOTS"] {
+            try? springboard.debugDescription.write(toFile: dir + "/springboard.txt", atomically: true, encoding: .utf8)
+        }
+        let shown = springboard.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS[c] %@", city)).firstMatch
+        XCTAssertTrue(shown.waitForExistence(timeout: 40), "the widget shows \(city)")
+        shown.tap()
+        XCTAssertTrue(el("timeline").waitForExistence(timeout: 40), "a tap opens the app")
+        XCTAssertEqual(el("city").label, city)
+        shot("widget-6-opened")
+    }
 }

@@ -157,3 +157,38 @@ final class ForecastParsingTests: XCTestCase {
         XCTAssertEqual(f.daylight.count, 2)
     }
 }
+
+final class ForecastHoursTests: XCTestCase {
+    private func hour(_ h: Double, now: Bool = false) -> Hour {
+        Hour(time: h * 3600, temp: h, feels: nil, code: 0, isDay: true, wind: 0, data: HourData(), isNow: now)
+    }
+
+    /// fetched at 10:15, then the whole next day
+    private var forecast: Forecast {
+        Forecast(offset: 0, next: [hour(10.25, now: true)] + (11...34).map { hour(Double($0)) },
+                 days: [Day(time: 24 * 3600, hours: (24...47).map { hour(Double($0)) })], daylight: [])
+    }
+
+    private func times(_ t: Double, _ n: Int) -> [Double] {
+        forecast.hours(from: t * 3600, count: n).map { $0.time / 3600 }
+    }
+
+    func testStartsAtTheHourUnderWay() {
+        XCTAssertEqual(times(10.9, 3), [10.25, 11, 12])
+        XCTAssertEqual(times(13.5, 2), [13, 14])
+        XCTAssertEqual(times(14, 1), [14])
+        XCTAssertEqual(forecast.hours(from: 13.5 * 3600, count: 3).map(\.isNow), [true, false, false])
+    }
+
+    func testContinuesIntoTheNextDaysWithoutRepeats() {
+        XCTAssertEqual(times(33, 4), [33, 34, 35, 36])
+    }
+
+    func testClockBehindAndForecastRunOut() {
+        XCTAssertEqual(times(10.2, 1), [10.25])
+        XCTAssertEqual(times(47.5, 5), [47])
+        XCTAssertEqual(times(48, 5), [])
+        XCTAssertEqual(times(5, 5), [])
+        XCTAssertEqual(Forecast(offset: 0, next: [], days: [], daylight: []).hours(from: 0, count: 3), [])
+    }
+}

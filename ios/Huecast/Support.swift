@@ -2,49 +2,6 @@ import SwiftUI
 import UIKit
 import HuecastCore
 
-/// The web app's fonts: Montserrat over the sky, Inter on the panels
-enum Type {
-    enum Weight { case light, regular, medium, semibold, bold }
-
-    static func montserratName(_ w: Weight) -> String {
-        switch w {
-        case .light: return "Montserrat-Light"
-        case .regular, .medium: return "Montserrat-Regular"
-        case .semibold: return "Montserrat-SemiBold"
-        case .bold: return "Montserrat-Bold"
-        }
-    }
-
-    static func montserrat(_ size: CGFloat, _ w: Weight = .regular) -> Font {
-        .custom(montserratName(w), fixedSize: size)
-    }
-
-    static func inter(_ size: CGFloat, _ w: Weight = .regular) -> Font {
-        let name: String
-        switch w {
-        case .light, .regular: name = "Inter-Regular"
-        case .medium: name = "Inter-Medium"
-        case .semibold: name = "Inter-SemiBold"
-        case .bold: name = "Inter-Bold"
-        }
-        return .custom(name, fixedSize: size)
-    }
-
-    /// CSS `ch`: the width of a 0
-    static func ch(_ size: CGFloat, _ w: Weight) -> CGFloat {
-        let font = UIFont(name: montserratName(w), size: size) ?? .systemFont(ofSize: size)
-        return ("0" as NSString).size(withAttributes: [.font: font]).width
-    }
-}
-
-/// Text colours over the sky: white, or dark ink on very pale skies
-struct Ink: Equatable {
-    var dark: Bool
-    var main: Color { dark ? Color(Tokens.inkDark) : .white }
-    var soft: Color { dark ? Color(Tokens.inkDark, opacity: 0.72) : .white.opacity(0.7) }
-    var faint: Color { dark ? Color(Tokens.inkDark, opacity: 0.25) : .white.opacity(0.28) }
-}
-
 /// css/tokens.css: glass and overlays
 enum Glass {
     static let fill = Color.white.opacity(0.12)
@@ -145,37 +102,4 @@ enum Haptic {
     @MainActor static let selection = UISelectionFeedbackGenerator()
     @MainActor static func tick() { selection.selectionChanged() }
     @MainActor static func hold() { UIImpactFeedbackGenerator(style: .medium).impactOccurred() }
-}
-
-enum Format {
-    static let days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
-    static let months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
-
-    static let utc: Calendar = {
-        var c = Calendar(identifier: .gregorian)
-        c.timeZone = TimeZone(identifier: "UTC")!
-        return c
-    }()
-
-    /// The local date and time at a place. t: unix seconds
-    static func local(_ t: Double, offset: Double) -> DateComponents {
-        utc.dateComponents([.year, .month, .day, .hour, .minute, .weekday], from: Date(timeIntervalSince1970: t + offset))
-    }
-
-    static func weekday(_ c: DateComponents) -> String { days[((c.weekday ?? 1) + 6) % 7] }
-    static func month(_ c: DateComponents) -> String { months[((c.month ?? 1) + 11) % 12] }
-    /// "Friday, 20 Nov"
-    static func date(_ c: DateComponents) -> String { "\(weekday(c)), \(c.day ?? 1) \(month(c))" }
-    static func pad(_ n: Int?) -> String { String(format: "%02d", n ?? 0) }
-    static func time(_ c: DateComponents) -> String { "\(pad(c.hour)):\(pad(c.minute))" }
-
-    static func coords(_ lat: Double, _ lon: Double) -> String {
-        String(format: "%.2f°%@, %.2f°%@", abs(lat), lat >= 0 ? "N" : "S", abs(lon), lon >= 0 ? "E" : "W")
-    }
-}
-
-extension String {
-    var capitalizedFirst: String { prefix(1).uppercased() + dropFirst() }
-    /// "Madrid" in "Madrid, ES"
-    var city: String { (split(separator: ",").first.map(String.init) ?? self).trimmingCharacters(in: .whitespaces) }
 }

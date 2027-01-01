@@ -1,47 +1,6 @@
 import SwiftUI
+import WidgetKit
 import HuecastCore
-
-/// Everything the sky shows for one forecast hour. Shared by the big sky
-/// and the timeline bars, so each bar is a small copy of that hour's sky
-struct HourSky: Equatable {
-    var hour: Hour
-    var local: DateComponents // local time at the location
-    var skyHour: Double
-    var condition: Condition
-    var timeColor: RGB
-    var tempColor: RGB
-
-    var luminance: Double { Palette.luminance(Palette.mix(timeColor, tempColor)) }
-
-    init(_ h: Hour, offset: Double, daylight: [SunTimes], clock: Date) {
-        let t = h.isNow ? clock.timeIntervalSince1970 : h.time
-        hour = h
-        local = Format.local(t, offset: offset)
-        let clockHour = Double(local.hour ?? 0) + Double(local.minute ?? 0) / 60
-        // the colours follow the real sunrise and sunset, not the clock
-        skyHour = Sky.skyHour(clockHour, t: t, daylight: daylight)
-        condition = Conditions.condition(code: h.code, wind: h.wind, data: h.data)
-        let c = Palette.skyColors(hour: skyHour, temp: h.temp, isDay: h.isDay, fx: condition.fx)
-        timeColor = c.time
-        tempColor = c.temp
-    }
-
-    var scene: SceneState {
-        let base = Sky.stars(hour: skyHour)
-        let stars = hour.isDay ? 0 : (base == 0 ? 40 : base)
-        return SceneState(fx: condition.fx, stars: condition.fx.clouds > 10 ? stars / 4 : stars, timeColor: timeColor)
-    }
-
-    func sun(edge: Bool) -> SunState {
-        let halo = (Conditions.iceHalo(temp: hour.temp, levels: condition.levels) * 10).rounded() / 10
-        if !hour.isDay { return SunState(kind: .moon, halo: halo) }
-        // a sun behind clouds or fog doesn't shine or pulse
-        let veil = condition.fx.veil
-        return SunState(kind: .sun, veiled: veil, intensity: veil ? .none : Sky.sunIntensity(hour.temp), halo: halo, edge: edge)
-    }
-}
-
-enum TempUnit: String { case c = "C", f = "F" }
 
 enum Status: Equatable {
     case locating, loading, ready
@@ -114,12 +73,13 @@ final class AppModel {
         didSet {
             guard unit != oldValue else { return }
             UserDefaults.standard.set(unit.rawValue, forKey: Keys.unit)
+            updateWidgets()
             rollDirection = 0
             Analytics.track("change_units", ["unit": unit.rawValue])
         }
     }
     private(set) var pins: [Pin] = AppModel.load([Pin].self, Keys.pins) ?? [] {
-        didSet { AppModel.save(pins, Keys.pins) }
+        didSet { AppModel.save(pins, Keys.pins); updateWidgets() }
     }
 
     // overlays
@@ -173,7 +133,7 @@ final class AppModel {
     var hasDays: Bool { demo == .none && isReady && forecast?.days.isEmpty == false }
     var anyOverlay: Bool { showMenu || showSearch || showExtremes || showDays || showHow }
 
-    func toUnit(_ celsius: Double) -> Int { Int((unit == .f ? celsius * 9 / 5 + 32 : celsius).rounded()) }
+    func toUnit(_ celsius: Double) -> Int { unit.value(celsius) }
 
     func sky(for h: Hour) -> HourSky {
         HourSky(h, offset: forecast?.offset ?? 0, daylight: forecast?.daylight ?? [], clock: clock)
@@ -200,6 +160,7 @@ final class AppModel {
     func start() {
         guard !started else { return }
         started = true
+        updateWidgets()
         clockTask = Task { [weak self] in
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(60))
@@ -306,7 +267,7 @@ final class AppModel {
         place = newPlace
         status = .loading
         do {
-            async let forecastResult = Self.fetch(newPlace)
+            async let forecastResult = ForecastStore.load(newPlace)
             async let nameResult = Self.name(for: newPlace)
             let (f, label) = try await (forecastResult, nameResult)
             guard !Task.isCancelled, place == newPlace else { return } // a newer request won
@@ -319,7 +280,7 @@ final class AppModel {
             lastLoad = Date()
             rebuild()
             status = .ready
-            if remember { Self.save(p, Keys.place) }
+            if remember { Self.save(p, Keys.place); updateWidgets() }
         } catch {
             guard !Task.isCancelled, place == newPlace else { return }
             let offline = [URLError.Code.notConnectedToInternet, .dataNotAllowed, .internationalRoamingOff]
@@ -334,19 +295,6 @@ final class AppModel {
                     if !Task.isCancelled { retry() }
                 }
             }
-        }
-    }
-
-    /// The network first; offline, the last forecast for the place
-    nonisolated private static func fetch(_ p: Place) async throws -> Forecast {
-        let file = URL.cachesDirectory.appending(path: String(format: "forecast_%.2f_%.2f.json", p.lat, p.lon))
-        do {
-            let f = try await WeatherAPI.forecast(lat: p.lat, lon: p.lon)
-            try? JSONEncoder().encode(f).write(to: file, options: .atomic)
-            return f
-        } catch let error as URLError where error.code != .cancelled {
-            if let data = try? Data(contentsOf: file), let f = try? JSONDecoder().decode(Forecast.self, from: data) { return f }
-            throw error
         }
     }
 
@@ -647,7 +595,16 @@ final class AppModel {
 
     private static var savedUnit: TempUnit {
         if let u = TempUnit(rawValue: UserDefaults.standard.string(forKey: Keys.unit) ?? "") { return u }
-        return ["US", "LR", "MM"].contains(Locale.current.region?.identifier ?? "") ? .f : .c
+        return .regional
+    }
+
+    /// The widgets follow the app's units, pins and last location
+    private func updateWidgets() {
+        let new = WidgetSettings(unit: unit, place: Self.load(Place.self, Keys.place),
+                                 pins: pins.filter { $0.scene == nil }.map(\.place))
+        guard new != WidgetSettings.saved else { return }
+        new.save()
+        WidgetCenter.shared.reloadAllTimelines()
     }
 
     nonisolated private static func load<T: Decodable>(_ type: T.Type, _ key: String) -> T? {
