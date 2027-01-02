@@ -187,8 +187,9 @@ final class HuecastUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["REYKJAVIK, IS"].waitForExistence(timeout: 30))
         sleep(4)
 
-        el("dice").press(forDuration: 1)
-        XCTAssertTrue(el("extreme-cold").waitForExistence(timeout: 5), "holding the dice opens the sheet")
+        // long enough for a slow simulator to tell it from a tap
+        el("dice").press(forDuration: 2.5)
+        XCTAssertTrue(el("extreme-cold").waitForExistence(timeout: 20), "holding the dice opens the sheet")
         sleep(1); shot("extremes")
         el("extreme-cold").tap()
         XCTAssertTrue(el("toast").waitForExistence(timeout: 30))

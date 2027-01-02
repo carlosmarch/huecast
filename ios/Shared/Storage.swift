@@ -20,8 +20,9 @@ struct WidgetSettings: Codable, Equatable {
     var place: Place?
     var pins: [Place] = []
 
+    static let group = "group.app.huecast.ios"
     private static let key = "widget"
-    private static var defaults: UserDefaults? { UserDefaults(suiteName: "group.app.huecast.ios") }
+    private static var defaults: UserDefaults? { UserDefaults(suiteName: group) }
 
     static var saved: WidgetSettings? {
         defaults?.data(forKey: key).flatMap { try? JSONDecoder().decode(WidgetSettings.self, from: $0) }
@@ -32,9 +33,23 @@ struct WidgetSettings: Codable, Equatable {
     }
 }
 
+/// The last forecast of each place, shared by the app and its widgets
 enum ForecastStore {
+    private static let folder: URL = {
+        guard let group = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: WidgetSettings.group)
+        else { return .cachesDirectory }
+        let caches = group.appending(path: "Library/Caches", directoryHint: .isDirectory)
+        try? FileManager.default.createDirectory(at: caches, withIntermediateDirectories: true)
+        return caches
+    }()
+
     private static func file(_ p: Place) -> URL {
-        URL.cachesDirectory.appending(path: String(format: "forecast_%.2f_%.2f.json", p.lat, p.lon))
+        folder.appending(path: String(format: "forecast_%.2f_%.2f.json", p.lat, p.lon))
+    }
+
+    /// When the kept forecast was fetched
+    static func date(_ p: Place) -> Date? {
+        (try? FileManager.default.attributesOfItem(atPath: file(p).path))?[.modificationDate] as? Date
     }
 
     /// The network first; offline, the last forecast for the place

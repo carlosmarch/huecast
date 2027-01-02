@@ -57,6 +57,12 @@ jobs:
           plan=$(ls build/Build/Products/*.xctestrun)
           grep -A1 UITargetAppPath "$plan"
           run test-without-building -xctestrun "$plan" -destination "id=$id" "${only[@]}"
+      - name: Widget log
+        if: always() && contains(matrix.tests, 'testWidget')
+        run: |
+          xcrun simctl spawn booted log show --last 15m --style compact \
+            --predicate 'process == "HuecastWidget" OR (process == "chronod" AND eventMessage CONTAINS "app.huecast")' \
+            > /tmp/shots/widget.log || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:

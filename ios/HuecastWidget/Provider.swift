@@ -56,7 +56,13 @@ struct Provider: AppIntentTimelineProvider {
         }
         guard let first = places.first else { return ([SkyEntry(date: now, unit: settings.unit)], false) }
 
-        if let f = try? await ForecastStore.load(first) {
+        // the app, or another widget, may have just fetched it
+        if let date = ForecastStore.date(first), abs(now.timeIntervalSince(date)) < 10 * 60, let f = ForecastStore.cached(first) {
+            let entries = Self.entries(f, at: first, from: now, unit: settings.unit)
+            if !entries.isEmpty { return (entries, true) }
+        }
+        // a new widget is blank until this returns, so nothing here waits long
+        if let f = await within(seconds: 10, { try? await ForecastStore.load(first) }) {
             let entries = Self.entries(f, at: first, from: now, unit: settings.unit)
             if !entries.isEmpty { return (entries, true) }
         }
@@ -99,6 +105,21 @@ struct Provider: AppIntentTimelineProvider {
     }()
 }
 
+/// What the work returns, or nil when it takes too long. The work must stop
+/// when it's cancelled, as network requests do
+private func within<T: Sendable>(seconds: Double, _ work: @escaping @Sendable () async -> T?) async -> T? {
+    await withTaskGroup(of: T?.self) { group in
+        group.addTask { await work() }
+        group.addTask {
+            try? await Task.sleep(for: .seconds(seconds))
+            return nil
+        }
+        let first = await group.next() ?? nil
+        group.cancelAll()
+        return first
+    }
+}
+
 /// Your location, as far as a widget may know it
 enum Here {
     private static let key = "here"
@@ -112,12 +133,14 @@ enum Here {
     @MainActor
     static func locate() async -> Place? {
         guard CLLocationManager().isAuthorizedForWidgetUpdates,
-              let pos = try? await LocationProvider().current() else { return nil }
+              let pos = try? await LocationProvider().current(timeout: 4) else { return nil }
         var p = Place(lat: pos.latitude, lon: pos.longitude, label: "")
-        if let last, last.isSame(as: p), !last.label.isEmpty {
-            p.label = last.label
+        // the name is known when you haven't moved
+        if let known = [last, WidgetSettings.saved?.place].compactMap({ $0 }).first(where: { $0.isSame(as: p) && !$0.label.isEmpty }) {
+            p.label = known.label
         } else {
-            p.label = await WeatherAPI.reverseGeocode(lat: p.lat, lon: p.lon)
+            let (lat, lon) = (p.lat, p.lon)
+            p.label = await within(seconds: 4) { await WeatherAPI.reverseGeocode(lat: lat, lon: lon) } ?? ""
         }
         if let data = try? JSONEncoder().encode(p) { UserDefaults.standard.set(data, forKey: key) }
         return p

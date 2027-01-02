@@ -2,7 +2,7 @@ import CoreLocation
 
 /// One-shot location: asks for permission when needed, then returns the
 /// first fix. Fails (so the app falls back to the last place or a random
-/// city) when location is denied, unavailable or takes over 10 seconds
+/// city) when location is denied, unavailable or takes too long
 @MainActor
 final class LocationProvider: NSObject, CLLocationManagerDelegate {
     private let manager = CLLocationManager()
@@ -17,12 +17,12 @@ final class LocationProvider: NSObject, CLLocationManagerDelegate {
         manager.desiredAccuracy = kCLLocationAccuracyKilometer
     }
 
-    func current() async throws -> CLLocationCoordinate2D {
+    func current(timeout seconds: Double = 10) async throws -> CLLocationCoordinate2D {
         finish(.failure(CancellationError())) // a newer request wins
         return try await withCheckedThrowingContinuation { c in
             continuation = c
             timeout = Task { [weak self] in
-                try? await Task.sleep(for: .seconds(10))
+                try? await Task.sleep(for: .seconds(seconds))
                 if !Task.isCancelled { self?.finish(.failure(Unavailable())) }
             }
             switch manager.authorizationStatus {
